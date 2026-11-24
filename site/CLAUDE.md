@@ -158,9 +158,9 @@ over 6 km with a public route (`view.outdoor`).
   - Otherwise → **Vercel Edge Config** (reads via SDK; writes via REST API
     using `VERCEL_TOKEN` + `EDGE_CONFIG_ID`).
 - **One source with `/training`.** `StravaCell` fetches `/api/training/summary`
-  on mount and again when its plate opens. That route builds the same
+  on mount and on focus/visibility. That route builds the same
   `loadTrainingView()` the training page renders and is `private, no-store`,
-  so the card, the plate's numbers and `/training` read the same Postgres
+  so the card and `/training` read the same Postgres
   rows. Don't give the card its own Strava fetch or cache, or an edge cache
   on the summary: with separate lifetimes (a 60 s Strava cache against the
   15 min training cache), the card showed a run `/training` didn't have yet.
@@ -174,15 +174,18 @@ over 6 km with a public route (`view.outdoor`).
 
 ## Training status (`/training`)
 
-The Latest Activity cell is a doorway: one button over the whole cell opens
-`TrainingAsk` (a glass plate, Puff asking), and "View training status" routes
-to `/training`. Coming back sets a sessionStorage flag (`src/training/returnFlag.ts`)
-so the Puff intro doesn't replay.
+The Latest Activity cell links out: one link over the whole cell, shown as a
+"Strava" glass pill, opens the run on Strava in a new tab (it only renders once
+the run's Strava id is known). Nothing on the home page links to `/training`; the
+page is reached directly. Its back link sets a sessionStorage flag
+(`src/training/returnFlag.ts`) so the Puff intro doesn't replay.
 
 - **Data:** `src/training/load.ts`. Coros (hosted MCP at `mcpus.coros.com/mcp`)
   supplies activities, training load + its grade, recovery, HRV, resting HR,
-  sleep, laps and the fitness assessment. Strava supplies route shapes only
-  (public activities), and the activity list if Coros is down. Both are cached
+  sleep, laps and the fitness assessment. Strava supplies route shapes (public
+  activities), the lifetime run totals in the `§ LIFETIME · STRAVA` cell
+  (`/athletes/{id}/stats`, its own 15-min cache entry), and the activity list if
+  Coros is down. Both are cached
   in Postgres (`src/training/cache.ts`): the Supabase project **straits**, schema
   `randyren_site`, table `training_cache`, reached via `TRAINING_CACHE_URL` (Vercel
   env, Production + Preview) as role `randyren_site_cache`, which can read and
@@ -200,8 +203,8 @@ so the Puff intro doesn't replay.
   named by `COROS_TOKEN_FILE` locally) and refresh themselves. The key gate is
   what stops anyone else connecting *their* Coros account to this page.
 - **Resting HR in the readiness cell, no heart rate anywhere else.** Randy shows
-  resting HR as one readiness vital and nowhere else (not the recovery chart,
-  notes, tooltips or source list). In-session HR is never fetched, parsed, cached,
+  resting HR as one readiness vital and nowhere else (not notes, tooltips
+  or source list). In-session HR is never fetched, parsed, cached,
   or shipped in the page payload. `pnpm test:training` and `smoke-training` both
   fail if HR shows up outside readiness. HRV is fine.
 - **Every cell is optional.** A source that fails removes its cells; with neither

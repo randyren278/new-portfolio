@@ -160,9 +160,6 @@
 .tr-volume .chart {
   height: 200px;
 }
-.tr-recovery .chart {
-  height: 170px;
-}
 .chart text {
   font-family: "IBM Plex Mono", monospace;
 }

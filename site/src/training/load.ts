@@ -5,7 +5,8 @@
  * load, recovery, HRV, resting HR, fitness and laps. Resting HR is
  * the only heart rate fetched (the readiness cell shows it, nothing else
  * does); in-session HR is never fetched or kept. Strava supplies route
- * shapes, and stands in for the activity list if Coros is unavailable.
+ * shapes and lifetime run totals, and stands in for the activity list if
+ * Coros is unavailable.
  * Each source is kept in Postgres and served stale-while-revalidate, 15
  * minutes fresh (./cache.ts), so a visit never waits on Coros once warm;
  * per-activity Coros details and laps never change, so they are cached for
@@ -17,7 +18,7 @@
 
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { fetchActivitiesSince } from '@/strava/client';
+import { fetchActivitiesSince, fetchRunTotals } from '@/strava/client';
 import { decodePolyline, projectToSvgPath } from '@/strava/polyline';
 import { unstable_cache } from 'next/cache';
 import { cached } from './cache';
@@ -25,6 +26,7 @@ import { getCorosToken } from './coros/auth';
 import { type CorosClient, connectCoros } from './coros/mcp';
 import * as P from './coros/parse';
 import {
+  type Lifetime,
   type Sources,
   type StravaRun,
   type TrainingView,
@@ -37,7 +39,7 @@ import {
 const TZ = 'America/Vancouver';
 const FIXTURE_TODAY = '2026-10-10';
 
-type CorosBundle = Omit<Sources, 'today' | 'strava'>;
+type CorosBundle = Omit<Sources, 'today' | 'strava' | 'lifetime'>;
 
 /** Today's date in Vancouver as YYYY-MM-DD. */
 export function todayLocal(now = new Date()): string {
@@ -220,6 +222,18 @@ async function fetchStrava(today: string): Promise<StravaRun[]> {
 
 const stravaCached = () => cached('strava-runs-v3', 900, () => fetchStrava(todayLocal()));
 
+async function fetchLifetime(): Promise<Lifetime> {
+  const t = await fetchRunTotals();
+  return {
+    km: t.distance / 1000,
+    sec: t.moving_time,
+    runs: t.count,
+    climbM: t.elevation_gain,
+  };
+}
+
+const lifetimeCached = () => cached('strava-lifetime-v1', 900, fetchLifetime);
+
 // ------------------------------------------------------------ fixtures
 
 async function fixtureSources(): Promise<Sources> {
@@ -245,6 +259,7 @@ async function fixtureSources(): Promise<Sources> {
       Object.entries(details).map(([k, v]) => [k, P.parseActivityDetail(v)]),
     ),
     session: laps ? { labelId: '480944039976271974', laps: laps.laps } : null,
+    lifetime: JSON.parse(await fx('strava-lifetime.synthetic.json')) as Lifetime,
   };
 }
 
@@ -261,9 +276,10 @@ export async function loadTrainingView(): Promise<TrainingView | null> {
     return deriveView(await fixtureSources());
   }
   const today = todayLocal();
-  const [coros, strava] = await Promise.all([
+  const [coros, strava, lifetime] = await Promise.all([
     settle('coros', corosCached()),
     settle('strava', stravaCached()),
+    settle('strava lifetime', lifetimeCached()),
   ]);
   if (!coros && !strava) return null;
   return deriveView({
@@ -278,5 +294,6 @@ export async function loadTrainingView(): Promise<TrainingView | null> {
     hrv: coros?.hrv ?? null,
     details: coros?.details ?? {},
     session: coros?.session ?? null,
+    lifetime,
   });
 }

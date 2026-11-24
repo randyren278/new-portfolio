@@ -78,6 +78,10 @@ async function refreshTokens(current: StravaTokens): Promise<StravaTokens> {
   return next;
 }
 
+// Runs and lifetime totals refresh side by side; one token refresh serves both,
+// so two never race on a rotating refresh token.
+let refreshing: Promise<StravaTokens> | null = null;
+
 /** Get a valid access token; refresh if the current one is expired. */
 async function getAccessToken(): Promise<string> {
   const tokens = await readTokens();
@@ -85,8 +89,10 @@ async function getAccessToken(): Promise<string> {
   const now = Math.floor(Date.now() / 1000);
   // Refresh with a 60s safety window.
   if (tokens.expires_at - now < 60) {
-    const fresh = await refreshTokens(tokens);
-    return fresh.access_token;
+    refreshing ??= refreshTokens(tokens).finally(() => {
+      refreshing = null;
+    });
+    return (await refreshing).access_token;
   }
   return tokens.access_token;
 }
@@ -128,4 +134,24 @@ export async function fetchActivitiesSince(after: number): Promise<StravaActivit
     if (batch.length < 200) break;
   }
   return out;
+}
+
+/** Lifetime run totals from Randy's Strava profile (every activity he has made public). */
+export async function fetchRunTotals(): Promise<{
+  count: number;
+  distance: number; // meters
+  moving_time: number; // seconds
+  elevation_gain: number; // meters
+}> {
+  const token = await getAccessToken();
+  const tokens = await readTokens();
+  const res = await fetch(`${API_BASE}/athletes/${tokens?.athlete_id}/stats`, {
+    headers: { Authorization: `Bearer ${token}` },
+    cache: 'no-store',
+  });
+  if (!res.ok) {
+    throw new Error(`strava stats fetch failed: ${res.status} ${await res.text()}`);
+  }
+  return ((await res.json()) as { all_run_totals: Awaited<ReturnType<typeof fetchRunTotals>> })
+    .all_run_totals;
 }

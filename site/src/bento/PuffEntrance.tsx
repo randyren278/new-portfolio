@@ -74,8 +74,8 @@ export function CorrespondencePuff({ onPlay }: { onPlay?: (trigger: HTMLButtonEl
   );
 }
 
-/** The approved Puff drawing — shared by Correspondence and the training plate. */
-export function PuffArt() {
+/** The approved Puff drawing. */
+function PuffArt() {
   return (
     <svg viewBox="0 0 56 48" width="56" height="48" aria-hidden="true" shapeRendering="crispEdges">
       {/* Approved Puff silhouette, with fixed feet and an unbroken helmet. */}

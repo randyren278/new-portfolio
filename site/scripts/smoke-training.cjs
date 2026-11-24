@@ -1,6 +1,6 @@
 /**
- * End-to-end smoke for the training status journey:
- * home → Latest Activity → "view training status?" plate → /training → back.
+ * End-to-end smoke for the training journey:
+ * home's Latest Activity card (its "Strava" link to the run) → /training → back.
  *
  *   node scripts/smoke-training.cjs                      # desktop, 1440x900
  *   DEVICE=mobile node scripts/smoke-training.cjs        # iPhone 13
@@ -116,7 +116,7 @@ const contrastFailures = (page) =>
   // ---- 0. clickable as soon as it's visible -------------------------------
   // The bento used to stay inert (and the transparent intro iframe kept
   // swallowing clicks) for ~1s after it had fully faded in, so an early tap on
-  // Training status did nothing. Click the moment the page is visible.
+  // the Latest Activity cell did nothing. Hit-test it the moment it's visible.
   {
     const early = await context.newPage();
     if (process.env.SHARE_URL) await early.goto(process.env.SHARE_URL, { waitUntil: 'load' });
@@ -126,24 +126,6 @@ const contrastFailures = (page) =>
       .locator('a[href="#portfolio"]')
       .first()
       .click();
-    // While the page is still invisible (the landing fade waits ~850ms), a
-    // stray second click must not open anything blind.
-    const hidden = await early.evaluate(() =>
-      Number(getComputedStyle(document.querySelector('.puff-bento')).opacity),
-    );
-    if (hidden < 0.05) {
-      await early
-        .locator('.strava-open')
-        .scrollIntoViewIfNeeded()
-        .catch(() => {});
-      const hb = await early.locator('.strava-open').boundingBox();
-      await early.mouse.click(hb.x + hb.width / 2, hb.y + hb.height / 2);
-      const blind = await early
-        .locator('.training-ask-plate')
-        .isVisible()
-        .catch(() => false);
-      assert(!blind, 'a click while the page is still invisible opens nothing');
-    }
     await early.waitForFunction(
       () => Number(getComputedStyle(document.querySelector('.puff-bento')).opacity) >= 0.95,
     );
@@ -151,15 +133,13 @@ const contrastFailures = (page) =>
     // On a phone the cell is below the fold; a visitor scrolls to it first.
     await early.locator('.strava-open').scrollIntoViewIfNeeded();
     const b = await early.locator('.strava-open').boundingBox();
-    await early.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
-    const opened = await early
-      .locator('.training-ask-plate')
-      .waitFor({ state: 'visible', timeout: 2000 })
-      .then(() => true)
-      .catch(() => false);
+    const hit = await early.evaluate(
+      ([x, y]) => document.elementFromPoint(x, y)?.closest('.strava-open') != null,
+      [b.x + b.width / 2, b.y + b.height / 2],
+    );
     assert(
-      opened,
-      `Training status opens as soon as the page is visible${stillTransiting ? ' (mid-transition)' : ''}`,
+      hit,
+      `the Strava link takes a tap as soon as the page is visible${stillTransiting ? ' (mid-transition)' : ''}`,
     );
     await early.close();
   }
@@ -181,106 +161,41 @@ const contrastFailures = (page) =>
     ['.strava-cap', '.strava-sub'].map((s) => document.querySelector(s)?.textContent).join(' '),
   );
   const opener = page.locator('.strava-open');
-  assert(await opener.isVisible(), 'Latest Activity cell carries the training status opener');
+  assert(await opener.isVisible(), 'Latest Activity cell links to the run on Strava');
   const pill = (await page.textContent('.strava-pill'))?.replace(/\s+/g, ' ').trim();
-  assert(pill === 'Training status →', `opener shows its glass pill (got "${pill}")`);
+  assert(pill === 'Strava →', `link shows its glass pill (got "${pill}")`);
+  const href = await opener.getAttribute('href');
   assert(
-    (await opener.getAttribute('aria-haspopup')) === 'dialog',
-    'opener announces that it opens a dialog',
+    /^https:\/\/www\.strava\.com\/activities\/\d+$/.test(href ?? ''),
+    `link goes to the run's Strava activity (${href})`,
+  );
+  assert(
+    (await opener.getAttribute('target')) === '_blank' &&
+      /noopener/.test((await opener.getAttribute('rel')) ?? ''),
+    'link opens Strava in a new tab, without an opener',
   );
   const box = await opener.boundingBox();
   assert(
     box.width >= 44 && box.height >= 44,
-    `opener is a large target (${Math.round(box.width)}×${Math.round(box.height)})`,
+    `link is a large target (${Math.round(box.width)}×${Math.round(box.height)})`,
   );
   await opener.focus();
   const ring = await opener.evaluate((el) => {
     const s = getComputedStyle(el);
     return `${s.outlineStyle} ${s.outlineWidth}`;
   });
-  assert(ring === 'solid 2px', `opener has a visible keyboard focus ring (${ring})`);
-
-  // ---- 2. the plate, by keyboard -------------------------------------------
-  // Fetched on open, a cold summary left the plate showing "…" for seconds.
+  assert(ring === 'solid 2px', `link has a visible keyboard focus ring (${ring})`);
   assert(
-    summaryRequests.length > 0,
-    'the plate numbers are requested before the plate opens',
-  );
-  await page.keyboard.press('Enter');
-  const plate = page.locator('.training-ask-plate');
-  await plate.waitFor({ state: 'visible' });
-  const title = (await page.textContent('#training-ask-title'))?.trim();
-  assert(
-    title === 'Want to see Randy’s training log?',
-    `plate asks the question (got "${title}")`,
-  );
-  assert(
-    (await plate.getAttribute('aria-modal')) === 'true' &&
-      (await plate.evaluate((el) => el.tagName)) === 'DIALOG',
-    'plate is a modal <dialog>',
-  );
-  // The plate itself takes focus, never a button: Safari draws a scripted
-  // focus on a button as keyboard focus, so it opened pre-highlighted.
-  const focusedInPlate = await page.evaluate(() =>
-    document.activeElement?.classList.contains('training-ask-plate'),
-  );
-  assert(focusedInPlate, 'focus moves to the plate itself, not a button');
-  for (let i = 0; i < 6; i++) await page.keyboard.press('Tab');
-  assert(
-    await page.evaluate(() => document.activeElement?.closest('.training-ask-plate') != null),
-    'Tab stays trapped inside the plate',
-  );
-  await page
-    .waitForFunction(
-      () =>
-        [...document.querySelectorAll('.training-ask-preview dd')].every(
-          (d) => d.textContent !== '…',
-        ),
-      null,
-      { timeout: 20000 },
-    )
-    .catch(() => {});
-  const preview = await page.$$eval('.training-ask-preview dd', (els) =>
-    els.map((e) => e.textContent),
-  );
-  assert(
-    preview.length === 3 && preview.every((t) => t && t !== '…'),
-    `plate previews the numbers (${preview.join(' / ')})`,
-  );
-  if (EXPECT_COROS)
-    assert(preview[0] !== '—' && preview[1].endsWith('%'), 'preview has Coros status and recovery');
-  await page.keyboard.press('Escape');
-  await plate.waitFor({ state: 'detached' });
-  assert(
-    await page.evaluate(() => document.activeElement?.classList.contains('strava-open')),
-    'Escape closes the plate and returns focus to the opener',
-  );
-  assert(
-    await page.evaluate(() => document.body.style.overflow !== 'hidden'),
-    'page scroll is restored after closing',
+    (await page.locator('.training-ask-plate, [aria-haspopup="dialog"].strava-open').count()) === 0,
+    'the training status popup is gone',
   );
 
-  // ---- 3. the plate, by pointer → /training ---------------------------------
-  await opener.click();
-  await plate.waitFor({ state: 'visible' });
-  await page.click('.training-ask-actions >> text=Not now');
-  await plate.waitFor({ state: 'detached' });
-  assert(true, '"Not now" closes the plate');
-  await opener.click();
-  await plate.waitFor({ state: 'visible' });
-  await page.click('.training-ask-go');
-  await page.waitForURL('**/training', { timeout: 20000 });
+  // ---- 2. /training, opened directly -----------------------------------------
+  await page.goto(url('/training'));
   await page.waitForSelector('.tr-grid');
   await page.waitForTimeout(800);
-  assert(new URL(page.url()).pathname === '/training', 'View training log lands on /training');
-  assert(
-    (await page.title()) === 'Randy Ren',
-    `training page title (got "${await page.title()}")`,
-  );
-  assert(
-    (await page.locator('.bento-departure').count()) === 0,
-    'the departure curtain is lifted on arrival',
-  );
+  assert(new URL(page.url()).pathname === '/training', '/training still loads on its own');
+  assert((await page.title()) === 'Randy Ren', `training page title (got "${await page.title()}")`);
 
   // ---- 4. the training page -------------------------------------------------
   const kickers = await page.$$eval('.tr-grid h2.kicker', (els) =>
@@ -291,11 +206,20 @@ const contrastFailures = (page) =>
     assert(has(k), `cell rendered: ${k}`);
   }
   if (EXPECT_COROS) {
-    for (const k of ['§ READINESS', '§ TRAINING LOAD', '§ RECOVERY', '§ TRAINING FOCUS']) {
+    for (const k of ['§ READINESS', '§ TRAINING LOAD', '§ TRAINING FOCUS']) {
       assert(has(k), `Coros cell rendered: ${k}`);
     }
   }
+  assert(has('§ LIFETIME · STRAVA'), 'cell rendered: § LIFETIME · STRAVA');
+  const lifetime = await page.$$eval('.tr-lifetime .tr-metrics > div', (els) =>
+    els.map((e) => e.querySelector('.tr-lab')?.textContent),
+  );
+  assert(
+    lifetime.join(',') === 'Distance,Runs,Time,Climb',
+    `lifetime shows distance, runs, time and climb (${lifetime.join(', ')})`,
+  );
   for (const k of [
+    '§ RECOVERY',
     '§ CONSISTENCY',
     '§ RACE PREDICTOR',
     '§ LATEST SESSION',
@@ -328,14 +252,6 @@ const contrastFailures = (page) =>
     homeRun === trainingRun,
     `the home card shows the run cell's run (home "${homeRun}", training "${trainingRun}")`,
   );
-  const trainingKm7 = await page.$eval(
-    '.tr-status .tr-metrics > div:first-child .tr-serif',
-    (e) => e.firstChild?.textContent,
-  );
-  assert(
-    preview[2] === `${trainingKm7} km`,
-    `the plate's last 7 days matches the page (plate "${preview[2]}", page "${trainingKm7} km")`,
-  );
   if (!IS_MOBILE) {
     // Its distance and pace sit on the same rows as the numbers beside it.
     const rows = await page.evaluate(() =>
@@ -355,7 +271,7 @@ const contrastFailures = (page) =>
     els.map((e) => e.getBoundingClientRect().width),
   );
   assert(
-    charts.length >= (EXPECT_COROS ? 4 : 2) && charts.every((w) => w > 100),
+    charts.length >= (EXPECT_COROS ? 3 : 2) && charts.every((w) => w > 100),
     `charts drew at their real width (${charts.map(Math.round).join(', ')})`,
   );
   if (!IS_MOBILE) {
@@ -478,15 +394,8 @@ const contrastFailures = (page) =>
   const summary = await page.request.get(url('/api/training/summary'));
   const body = await summary.json().catch(() => ({}));
   assert(
-    summary.ok() && 'km7' in body && 'status' in body,
-    `summary API answers (${summary.status()})`,
-  );
-  const pageKm7 = Number.parseFloat(
-    (await page.textContent('.tr-status .tr-metrics > div:first-child .tr-serif')) ?? '',
-  );
-  assert(
-    Math.abs(pageKm7 - body.km7) < 0.05,
-    `summary's last 7 days matches the page (${body.km7} vs ${pageKm7})`,
+    summary.ok() && 'run' in body && !('km7' in body || 'status' in body || 'recoveryPct' in body),
+    `summary API answers with just the run (${summary.status()})`,
   );
   const connect = await page.request.get(url('/api/coros/connect'), { maxRedirects: 0 });
   assert(

@@ -137,7 +137,7 @@ export function BentoHome({
   // animation's start, after its delay) — not before, or a double-click on
   // the invitation lands on invisible controls; and not after the transit
   // ends, which left a second where everything was visible but every click
-  // (Training status, photos, projects) did nothing.
+  // (Strava, photos, projects) did nothing.
   const [visible, setVisible] = useState(false);
   const covered = intro && !visible;
   useEffect(() => {
@@ -190,7 +190,7 @@ export function BentoHome({
   const gridRef = useRef<HTMLElement>(null);
   useEffect(() => {
     // Hand focus to the grid unless the visitor already moved it (e.g. opened
-    // the training plate during the fade-in).
+    // a project during the fade-in).
     const active = document.activeElement;
     if (!intro && (!active || active === document.body || active.tagName === 'IFRAME')) {
       gridRef.current?.focus({ preventScroll: true });

@@ -8,17 +8,13 @@
  * public route), read through /api/training/summary from the same view the
  * training page renders. Until it loads, or if it can't, we render a
  * hand-drawn fallback polyline in the same visual language as the mockup,
- * plus a muted caption.
+ * plus a muted caption. The "Strava" pill opens the run on Strava.
  */
 
 import { clock, km1, pace } from '@/training/derive';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { TrainingAsk } from '../TrainingAsk';
 
 export type TrainingSummary = {
-  status: string | null;
-  recoveryPct: number | null;
-  km7: number;
   // route: SVG path in a 160×110 box, as /training draws it
   run: { km: number; sec: number; route: string; stravaId: number | null } | null;
 };
@@ -44,7 +40,7 @@ const FALLBACK_PATH = `M 34 46
   C 38 64, 34 54, 34 46 Z`;
 
 export function StravaCell() {
-  // One shared summary feeds the card and the plate; null while it loads.
+  // null while it loads.
   const [summary, setSummary] = useState<TrainingSummary | null | 'error'>(null);
   const request = useRef<AbortController | null>(null);
   const lastAttempt = useRef(0);
@@ -72,7 +68,7 @@ export function StravaCell() {
   useEffect(() => {
     load();
     // The first read can start a server-side source refresh. Pick up its
-    // result here, before the visitor opens the plate, just as /training does.
+    // result here, just as /training does.
     const timer = window.setInterval(load, 30_000);
     window.addEventListener('focus', load);
     window.addEventListener('pageshow', load);
@@ -91,19 +87,8 @@ export function StravaCell() {
   }, [load]);
   const run = summary && summary !== 'error' ? summary.run : null;
   const loading = summary === null;
-  // The whole cell is the doorway to /training: one real button laid over
-  // it, asking first (TrainingAsk) rather than navigating on a stray tap.
-  // Freeze the invitation's data for this opening. Background refreshes can
-  // update the activity card without changing numbers under the reader's eyes.
-  const [invitation, setInvitation] = useState<TrainingSummary | 'loading' | 'error' | null>(null);
-  useEffect(() => {
-    if (invitation === 'loading' && summary !== null) setInvitation(summary);
-  }, [invitation, summary]);
-  const opener = useRef<HTMLButtonElement>(null);
-  const close = useCallback(() => {
-    setInvitation(null);
-    opener.current?.focus({ preventScroll: true });
-  }, []);
+  // The whole cell links to the run on Strava, once it's known to be there.
+  const stravaUrl = run?.stravaId ? `https://www.strava.com/activities/${run.stravaId}` : null;
 
   return (
     <section className="cell cell-strava" aria-label="Latest activity">
@@ -151,32 +136,22 @@ export function StravaCell() {
             don't fit side by side, this wraps below and the caption stands
             clear above the real pill (laid over the cell, below). */}
         <span className="glass-pill strava-pill-ghost" aria-hidden="true">
-          Training status <span>→</span>
+          Strava <span>→</span>
         </span>
       </div>
-      <button
-        ref={opener}
-        className="strava-open"
-        type="button"
-        aria-haspopup="dialog"
-        aria-busy={invitation === 'loading'}
-        aria-label="Training status — see how Randy’s training is going"
-        onClick={() => setInvitation(summary ?? 'loading')}
-      >
-        <span className="glass-pill strava-pill" aria-hidden="true">
-          {invitation === 'loading' ? 'Loading training…' : 'Training status'} <span>→</span>
-        </span>
-      </button>
-      <TrainingAsk
-        open={invitation !== null && invitation !== 'loading'}
-        onClose={close}
-        numbers={invitation === 'loading' ? null : invitation}
-        stravaUrl={
-          invitation && typeof invitation === 'object' && invitation.run?.stravaId
-            ? `https://www.strava.com/activities/${invitation.run.stravaId}`
-            : null
-        }
-      />
+      {stravaUrl && (
+        <a
+          className="strava-open"
+          href={stravaUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Strava — open this run on Strava"
+        >
+          <span className="glass-pill strava-pill">
+            Strava <span aria-hidden="true">→</span>
+          </span>
+        </a>
+      )}
     </section>
   );
 }

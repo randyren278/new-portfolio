@@ -45,7 +45,11 @@ export type Sources = {
   hrv: CorosNightHrv[] | null;
   details: Record<string, CorosActivityDetail>;
   session: { labelId: string; laps: CorosLap[] } | null;
+  lifetime: Lifetime | null;
 };
+
+/** Every run on Strava, ever: not just the ones since the Coros watch. */
+export type Lifetime = { km: number; sec: number; runs: number; climbM: number };
 
 // ------------------------------------------------------------- view model
 
@@ -161,6 +165,7 @@ export type TrainingView = {
     longestKm: number;
     rideKm: number;
   };
+  lifetime: Lifetime | null;
 };
 
 // ----------------------------------------------------------------- format
@@ -633,6 +638,7 @@ export function deriveView(src: Sources): TrainingView {
       longestKm: windowRuns.reduce((m, a) => Math.max(m, a.km), 0),
       rideKm: windowActs.filter((a) => a.sport === 'ride').reduce((s, a) => s + a.km, 0),
     },
+    lifetime: src.lifetime ?? null,
   };
 }
 

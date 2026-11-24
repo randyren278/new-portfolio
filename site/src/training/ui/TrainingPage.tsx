@@ -25,7 +25,7 @@ import {
   runTitle,
 } from '../derive';
 import { markReturnToHome } from '../returnFlag';
-import { LoadChart, RecoveryChart, Ring, Sparkline, VolumeChart, WeekBars } from './charts';
+import { LoadChart, Ring, Sparkline, VolumeChart, WeekBars } from './charts';
 import { useLiftCurtain } from './curtain';
 import { TipLayer } from './tip';
 import { useTrainingRefresh } from './useTrainingRefresh';
@@ -198,14 +198,7 @@ function Cells({ view }: { view: TrainingView }) {
         <VolumeChart weeks={view.volume} />
       </section>
 
-      {view.nights && (
-        <section className="cell tr-recovery" aria-labelledby="k-recovery">
-          <h2 className="kicker" id="k-recovery">
-            § RECOVERY · 3 WK
-          </h2>
-          <RecoveryChart nights={view.nights} dayTips={dayTips} />
-        </section>
-      )}
+      {view.lifetime && <LifetimeCell lifetime={view.lifetime} />}
 
       {view.focus && <FocusCell focus={view.focus} />}
     </main>
@@ -291,6 +284,29 @@ function StatusCell({ view }: { view: TrainingView }) {
         ) : (
           <Metric label="This week" value={km1(view.week.km)} unit="km" sub="so far" />
         )}
+      </div>
+    </section>
+  );
+}
+
+/** Every run on Strava, ever: older than the Coros watch the rest of the page reads. */
+function LifetimeCell({ lifetime: l }: { lifetime: NonNullable<TrainingView['lifetime']> }) {
+  const n = (v: number) => Math.round(v).toLocaleString('en-US');
+  return (
+    <section className="cell tr-lifetime" aria-labelledby="k-lifetime">
+      <h2 className="kicker" id="k-lifetime">
+        § LIFETIME · STRAVA
+      </h2>
+      <div className="tr-metrics">
+        <Metric label="Distance" value={n(l.km)} unit="km" sub="every run" />
+        <Metric
+          label="Runs"
+          value={n(l.runs)}
+          unit=""
+          sub={l.runs ? `${km1(l.km / l.runs)} km avg` : ''}
+        />
+        <Metric label="Time" value={n(l.sec / 3600)} unit="h" sub="moving" />
+        <Metric label="Climb" value={n(l.climbM)} unit="m" sub="elevation gain" />
       </div>
     </section>
   );
