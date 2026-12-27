@@ -2,7 +2,8 @@
  * Photo selection: color-band picker + aspect-aware layout.
  *
  * At build time, `pnpm build:photos` walks public/photos/, extracts each
- * JPG's dimensions and average color, and writes photos.manifest.json.
+ * JPG's dimensions and average color, and writes photos.manifest.json plus
+ * the smaller copies in public/photo-web/ that the page loads.
  * This module imports that JSON and exposes two functions the client
  * uses at render time:
  *
@@ -26,6 +27,8 @@ export type PaletteTone = { hex: string; share: number };
 
 export type PhotoMeta = {
   file: string;
+  /** The 1080px WebP copy the page loads; `file` is the full-size original. */
+  src: string;
   w: number;
   h: number;
   aspect: number;

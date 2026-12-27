@@ -26,6 +26,11 @@ const nextConfig = {
           },
         ],
       },
+      {
+        // Names carry a hash (scripts/photo-web.mjs), so a URL never changes content.
+        source: '/photo-web/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
     ];
   },
 };

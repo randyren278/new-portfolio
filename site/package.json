@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node --test scripts/photo-web.test.mjs && next build",
     "start": "next start",
     "lint": "biome check src",
     "test:training": "node --experimental-strip-types --no-warnings --test scripts/training*.test.cjs",
@@ -12,6 +12,7 @@
     "build:photos": "node scripts/build-photo-manifest.mjs",
     "db:push": "node --env-file=.env.local scripts/db-push.mjs",
     "db:seed": "node --env-file=.env.local scripts/db-seed.mjs",
+    "test:photos": "node --test scripts/photo-web.test.mjs",
     "test:puff": "node --test scripts/puff-up.test.mjs",
     "test:dive": "node --test scripts/dive*.test.mjs",
     "verify:dive": "node scripts/verify-rillion-quality.mjs",

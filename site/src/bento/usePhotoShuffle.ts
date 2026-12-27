@@ -37,7 +37,7 @@ function loadPhoto(photo: PhotoMeta, signal: AbortSignal): Promise<HTMLImageElem
         () => finish(new Error('Photo decode failed')),
       );
     };
-    image.src = `/photos/${photo.file}`;
+    image.src = photo.src;
   });
 }
 

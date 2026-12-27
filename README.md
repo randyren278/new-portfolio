@@ -183,7 +183,7 @@ The useful scripts are deliberately small:
 | `pnpm build` | Production build |
 | `pnpm lint` | `biome check src` |
 | `pnpm format` | Format `src/` with Biome |
-| `pnpm build:photos` | Rebuild the photo manifest |
+| `pnpm build:photos` | Rebuild the photo manifest and the smaller web copies the page loads |
 | `pnpm db:push` | Push the optional Postgres content schema/data path |
 | `pnpm db:seed` | Seed the optional Postgres content path |
 

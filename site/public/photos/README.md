@@ -25,7 +25,7 @@ The bento cells crop with `object-fit: cover`. Keep the long edge at or below
 `pnpm build:photos` scans this directory and writes
 `src/bento/photos.manifest.json`, including dimensions, hue, and palette data.
 `BentoHome` mounts, `PhotoCell` resolves its slot from that manifest, and
-attempts to load `<img src="/photos/<filename>">`. If the file 404s,
+attempts to load its web copy from `/photo-web/`. If the file 404s,
 `onError` hides the `<img>` and the cell shows just the soft muted rectangle
 and mono filename label. **No broken-image icons.**
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * Validates canonical public/photos/photo-NN.jpg derivatives, extracts width,
- * height, average color, and a five-tone palette, then writes
- * src/bento/photos.manifest.json.
+ * height, average color, and a five-tone palette, then writes the web copies
+ * in public/photo-web/ and src/bento/photos.manifest.json.
  *
  * Run manually after adding/removing/replacing photos:
  *   pnpm build:photos
@@ -13,11 +13,13 @@
  * it saves.
  */
 
-import { readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
+import { WEB_DIR, WEB_EDGE, WEB_WEBP, webName } from './photo-web.mjs';
 
 const PHOTOS_DIR = join(process.cwd(), 'public', 'photos');
+const WEB_PATH = join(process.cwd(), 'public', WEB_DIR);
 const OUT_PATH = join(process.cwd(), 'src', 'bento', 'photos.manifest.json');
 
 // sRGB [0..255] → HSL where h ∈ [0..360), s,l ∈ [0..100].
@@ -111,6 +113,19 @@ function kmeans(pixels, k, iterations) {
     .sort((a, b) => b.share - a.share);
 }
 
+// Writes the photo's web copy unless it is already there; returns its name.
+// Sharp converts to sRGB and drops metadata by default.
+async function writeWebCopy(file) {
+  const bytes = readFileSync(join(PHOTOS_DIR, file));
+  const name = webName(file, bytes);
+  const out = join(WEB_PATH, name);
+  if (!existsSync(out)) {
+    const size = { width: WEB_EDGE, height: WEB_EDGE, fit: 'outside', withoutEnlargement: true };
+    writeFileSync(out, await sharp(bytes).resize(size).webp(WEB_WEBP).toBuffer());
+  }
+  return name;
+}
+
 async function analyze(file) {
   const path = join(PHOTOS_DIR, file);
   const img = sharp(path);
@@ -145,6 +160,7 @@ async function analyze(file) {
 
   return {
     file,
+    src: `/${WEB_DIR}/${await writeWebCopy(file)}`,
     w: width,
     h: height,
     aspect: Math.round((width / height) * 1000) / 1000,
@@ -171,6 +187,7 @@ const files = jpegFiles;
 
 console.log(`analyzing ${files.length} photos in ${PHOTOS_DIR}`);
 
+mkdirSync(WEB_PATH, { recursive: true });
 const manifest = [];
 for (const f of files) {
   const entry = await analyze(f);
@@ -179,6 +196,9 @@ for (const f of files) {
     `  ${entry.file}  ${entry.w}x${entry.h}  ar=${entry.aspect}  hsl(${entry.hue},${entry.sat}%,${entry.lig}%)`,
   );
 }
+
+const used = new Set(manifest.map((entry) => entry.src.split('/').pop()));
+for (const f of readdirSync(WEB_PATH)) if (!used.has(f)) rmSync(join(WEB_PATH, f));
 
 writeFileSync(OUT_PATH, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
 console.log(`\nwrote ${manifest.length} entries → ${OUT_PATH}`);

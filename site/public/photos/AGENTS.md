@@ -13,12 +13,12 @@ These rules apply to every file added under `public/photos/`.
    - omits metadata, especially GPS and device details.
 4. Visually inspect the derivative and verify its dimensions and metadata. On macOS, `file`, `sips`, and `mdls` are suitable read-only checks. `kMDItemLatitude` and `kMDItemLongitude` must be null.
 5. Preserve the original outside the repository until the derivative is verified. Prefer moving it to the macOS Trash with a collision-free name so recovery remains possible.
-6. From `site/`, run `pnpm build:photos`. The generator fails closed on non-canonical names, images over 1600px, and embedded EXIF/XMP/IPTC metadata. Do not edit `src/bento/photos.manifest.json` by hand.
+6. From `site/`, run `pnpm build:photos`. The generator fails closed on non-canonical names, images over 1600px, and embedded EXIF/XMP/IPTC metadata. It also writes the 1080px WebP copy the page loads to `public/photo-web/`. Do not edit that folder or `src/bento/photos.manifest.json` by hand.
 
 ## Required verification
 
 - Confirm the manifest contains exactly one entry for every `photo-NN.jpg` file and includes each newly added filename.
-- Run `pnpm build`.
+- Run `pnpm build`. It stops if a photo has no up-to-date copy in `public/photo-web/`.
 - Start the production server on port 3877 and run both smoke suites:
 
   ```sh
@@ -35,4 +35,4 @@ These rules apply to every file added under `public/photos/`.
 
 - The bento selects two photos per visit from the generated manifest. Adding a photo does not require editing `src/bento/photos.ts`.
 - Add or change a caption in `src/content/data.ts` only when the user supplies or requests one.
-- Commit the normalized photos and regenerated manifest together.
+- Commit the normalized photos, `public/photo-web/` and the regenerated manifest together.
