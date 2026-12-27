@@ -32,6 +32,7 @@ function deferred() {
 
 function harness({ database = true, failRead = false, failWrite = false } = {}) {
   const rows = new Map();
+  let writes = 0;
   const statements = [];
   const background = [];
   const errors = [];
@@ -53,11 +54,18 @@ function harness({ database = true, failRead = false, failWrite = false } = {}) 
       if (operation === 'select') {
         if (failRead) throw new Error('stub read unavailable');
         const row = rows.get(key);
-        return { rows: row ? [{ value: row.value, stale: row.stale }] : [] };
+        if (!row) return { rows: [] };
+        // As in Postgres: the value travels only when the caller's version is not this row's.
+        const version = row.version ?? 'seed';
+        const changed = version !== args[2];
+        statements.at(-1).sentValue = changed;
+        return {
+          rows: [{ version, changed, value: changed ? row.value : null, stale: row.stale }],
+        };
       }
       if (operation === 'insert') {
         if (failWrite) throw new Error('stub write unavailable');
-        rows.set(key, { value: JSON.parse(args[1]), stale: false });
+        rows.set(key, { value: JSON.parse(args[1]), stale: false, version: `write-${++writes}` });
         return { rows: [], rowCount: 1 };
       }
       if (operation === 'update') {
@@ -70,6 +78,9 @@ function harness({ database = true, failRead = false, failWrite = false } = {}) 
     }
   }
   const module = { exports: {} };
+  const setFailRead = (value) => {
+    failRead = value;
+  };
   vm.runInNewContext(
     compiled,
     {
@@ -92,6 +103,7 @@ function harness({ database = true, failRead = false, failWrite = false } = {}) 
     background,
     errors,
     statements,
+    setFailRead,
     advance: (ms) => {
       now += ms;
     },
@@ -288,4 +300,52 @@ test('durable write failure remains best effort and releases the pending entry',
   assert.equal(await h.cached('coros', 900, fetch), 1);
   assert.equal(await h.cached('coros', 900, fetch), 2);
   assert.equal(h.errors.length, 2);
+});
+
+const sent = (h) => h.statements.filter((s) => s.operation === 'select').map((s) => s.sentValue);
+const noFetch = () => assert.fail('a stored row must not fetch');
+
+test('an unchanged row is not sent again', async () => {
+  const h = harness();
+  h.rows.set('coros', { value: { cached: true }, stale: false });
+  assert.deepEqual(await h.cached('coros', 900, noFetch), { cached: true });
+  assert.deepEqual(await h.cached('coros', 900, noFetch), { cached: true });
+  assert.deepEqual(sent(h), [true, false]);
+});
+
+test('a row another instance rewrote is served on the next read', async () => {
+  const h = harness();
+  const at = '2026-12-28 02:00:00.123456+00';
+  h.rows.set('coros', { value: 'old', stale: false, version: at });
+  assert.equal(await h.cached('coros', 900, noFetch), 'old');
+  // One microsecond later: a version kept as a JS Date could not tell these apart.
+  h.rows.set('coros', { value: 'new', stale: false, version: at.replace('456', '457') });
+  assert.equal(await h.cached('coros', 900, noFetch), 'new');
+  assert.equal(await h.cached('coros', 900, noFetch), 'new');
+  assert.deepEqual(sent(h), [true, true, false]);
+});
+
+test('an unchanged row that has gone stale still refreshes', async () => {
+  const h = harness();
+  const row = { value: 'old', stale: false };
+  h.rows.set('coros', row);
+  await h.cached('coros', 900, noFetch);
+  row.stale = true;
+  assert.equal(await h.cached('coros', 900, async () => 'new'), 'old');
+  await h.drain();
+  assert.equal(await h.cached('coros', 900, noFetch), 'new');
+  assert.deepEqual(sent(h), [true, false, true]);
+});
+
+test('a null value, a deleted row and a failed read behave as they did without a held value', async () => {
+  const h = harness();
+  h.rows.set('coros', { value: null, stale: false });
+  assert.equal(await h.cached('coros', 900, noFetch), null);
+  assert.equal(await h.cached('coros', 900, noFetch), null);
+  h.rows.delete('coros');
+  assert.equal(await h.cached('coros', 900, async () => 'refetched'), 'refetched');
+  h.setFailRead(true);
+  assert.equal(await h.cached('coros', 900, async () => 'fallback'), 'fallback');
+  h.setFailRead(false);
+  assert.equal(await h.cached('coros', 900, noFetch), 'refetched');
 });
