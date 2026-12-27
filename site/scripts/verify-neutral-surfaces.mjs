@@ -89,19 +89,7 @@ try {
     );
     cmd('press', 'Escape');
     wait('!document.querySelector(".projects-plate")');
-    cmd('click', '.strava-open');
-    wait('!!document.querySelector(".training-ask.open")');
-    colors(
-      device + ' training invitation',
-      read(
-        'const e=document.querySelector(".training-ask-plate");return {panel:getComputedStyle(e).backgroundColor,glass:getComputedStyle(e,"::before").backgroundColor}',
-      ),
-    );
-    cmd('click', '.training-ask-go');
-    const departure = read(
-      'const e=document.querySelector(".bento-departure");return e?getComputedStyle(e).backgroundColor:null',
-    );
-    check(device + ': training curtain neutral', neutral(departure), departure);
+    cmd('open', base + '/training');
     wait('location.pathname==="/training"&&!!document.querySelector(".training-page")');
     colors(
       device + ' training page',
@@ -175,15 +163,13 @@ try {
     const errors = cmd('console', '--level', 'error');
     check(device + ': no browser errors', errors.count === 0, errors);
   }
-  for (const css of ['/puff-up/game/climb.css']) {
-    const response = await fetch(base + css),
-      source = await response.text();
-    check(
-      'iOS game long-press callout suppression is shipped',
-      response.ok && source.includes('-webkit-touch-callout: none'),
-      { supportedByTestBrowser: false, css },
-    );
-  }
+  const css = '/puff-up/game/climb.css';
+  const response = await fetch(base + css);
+  check(
+    'iOS game long-press callout suppression is shipped',
+    response.ok && (await response.text()).includes('-webkit-touch-callout: none'),
+    { supportedByTestBrowser: false, css },
+  );
   for (const scene of ['space', 'pool', 'kite']) {
     cmd('open', base + '/puff-intro/index.html?scene=' + scene);
     wait('!!window.spaceScene?.running');

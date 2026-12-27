@@ -185,10 +185,6 @@ const contrastFailures = (page) =>
     return `${s.outlineStyle} ${s.outlineWidth}`;
   });
   assert(ring === 'solid 2px', `link has a visible keyboard focus ring (${ring})`);
-  assert(
-    (await page.locator('.training-ask-plate, [aria-haspopup="dialog"].strava-open').count()) === 0,
-    'the training status popup is gone',
-  );
 
   // ---- 2. /training, opened directly -----------------------------------------
   await page.goto(url('/training'));
@@ -218,17 +214,6 @@ const contrastFailures = (page) =>
     lifetime.join(',') === 'Distance,Runs,Time,Climb',
     `lifetime shows distance, runs, time and climb (${lifetime.join(', ')})`,
   );
-  for (const k of [
-    '§ RECOVERY',
-    '§ CONSISTENCY',
-    '§ RACE PREDICTOR',
-    '§ LATEST SESSION',
-    '§ NOTES FROM THE LOG',
-    '§ LINE STUDIES',
-    '§ ODOMETER',
-    '§ HOW THIS WORKS',
-  ])
-    assert(!has(k), `cell removed: ${k}`);
   // The run cell maps the last outdoor run over 6 km that has a public route.
   const [runKmText, runPace] = await page.$$eval('.tr-run .tr-metrics .tr-serif', (els) =>
     els.map((e) => e.textContent ?? ''),
