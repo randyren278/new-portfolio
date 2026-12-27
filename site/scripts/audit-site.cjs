@@ -93,7 +93,7 @@ async function metadata() {
     check(!!desc && desc.length >= 20 && desc.length <= 160, `${path} meta description (${desc?.length ?? 0} chars)`);
     check(/<html lang="en"/.test(html), `${path} declares lang="en"`);
     check(/name="viewport" content="[^"]*width=device-width/.test(html), `${path} has a responsive viewport`);
-    check(/name="theme-color" content="#181917"/.test(html), `${path} theme-color matches the page`);
+    check(/name="theme-color" content="#181818"/.test(html), `${path} theme-color matches the page`);
     check(!!ogTitle && !!ogImage, `${path} has og:title and og:image`);
     if (ogTitle && title && path !== '/') check(ogTitle === title, `${path} og:title matches its title ("${ogTitle}")`);
     if (ogUrl) check(new URL(ogUrl).pathname === path, `${path} og:url points at itself (${ogUrl})`);
@@ -186,7 +186,7 @@ async function browserPass(links) {
           const label = `${path} @ ${w}×${h} OS-${scheme}`;
           check(m.hscroll <= 0, `${label}: no horizontal scroll (${m.hscroll}px)`);
           check(m.brokenImgs.length === 0, `${label}: images load${m.brokenImgs.length ? ` (${m.brokenImgs.join(', ')})` : ''}`);
-          check(/24, 25, 23/.test(m.bg), `${label}: dark page regardless of OS (${m.bg})`);
+          check(/24, 24, 24/.test(m.bg), `${label}: dark page regardless of OS (${m.bg})`);
         }
         check(problems.length === 0, `${w}×${h} OS-${scheme}: no errors or failed requests${problems.length ? ` — ${[...new Set(problems)].join(' | ')}` : ''}`);
         await ctx.close();
