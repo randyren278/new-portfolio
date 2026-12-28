@@ -5,11 +5,9 @@ import '@/bento/puff.css';
 import '../training.css';
 import Link from 'next/link';
 import { markReturnToHome } from '../returnFlag';
-import { useLiftCurtain } from './curtain';
 
 /** Shown the instant /training is requested, while Coros and Strava answer. */
 export function TrainingLoading() {
-  useLiftCurtain();
   return (
     <div className="bento-page training-page" aria-busy="true">
       <header className="bento-topbar">

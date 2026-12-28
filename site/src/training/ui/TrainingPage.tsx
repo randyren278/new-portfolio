@@ -26,11 +26,8 @@ import {
 } from '../derive';
 import { markReturnToHome } from '../returnFlag';
 import { LoadChart, Ring, Sparkline, VolumeChart, WeekBars } from './charts';
-import { useLiftCurtain } from './curtain';
 import { TipLayer } from './tip';
 import { useTrainingRefresh } from './useTrainingRefresh';
-
-const markReturn = markReturnToHome;
 
 const FOCUS_COLOR: Record<string, string> = {
   Recovery: 'var(--ramp-1)',
@@ -52,20 +49,19 @@ export function TrainingPage({
   view,
   updatedLabel,
 }: { view: TrainingView | null; updatedLabel: string }) {
-  useLiftCurtain();
   useTrainingRefresh();
   return (
     <TipLayer>
       <div className="bento-page training-page">
         <header className="bento-topbar">
-          <Link className="brand" href="/" onClick={markReturn}>
+          <Link className="brand" href="/" onClick={markReturnToHome}>
             RANDY REN · TRAINING STATUS
           </Link>
-          <Link className="bento-text-button" href="/" onClick={markReturn}>
+          <Link className="bento-text-button" href="/" onClick={markReturnToHome}>
             <span aria-hidden="true">←</span>&nbsp;Back to portfolio
           </Link>
         </header>
-        <h1 className="tr-sr-only">Randy Ren — training status</h1>
+        <h1 className="puff-sr-only">Randy Ren — training status</h1>
         {view ? <Cells view={view} /> : <Unavailable />}
         <footer className="bento-topbar">
           <span>randyren.org / training</span>

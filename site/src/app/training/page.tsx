@@ -1,5 +1,5 @@
 import { type TrainingView, fmtDow } from '@/training/derive';
-import { loadTrainingView } from '@/training/load';
+import { loadTrainingView, todayLocal } from '@/training/load';
 import { TrainingPage } from '@/training/ui/TrainingPage';
 import type { Metadata } from 'next';
 
@@ -31,18 +31,14 @@ export const metadata: Metadata = {
 
 // Serialize the label once: server and browser timezone databases can differ.
 function syncedLabel(view: TrainingView) {
-  const parts = new Intl.DateTimeFormat('en-CA', {
+  const at = new Date(view.asOf);
+  const time = at.toLocaleTimeString('en-CA', {
     timeZone: 'America/Vancouver',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
-  }).formatToParts(new Date(view.asOf));
-  const part = (type: string) => parts.find((p) => p.type === type)?.value;
-  const date = `${part('year')}-${part('month')}-${part('day')}`;
-  return `Updated · ${fmtDow(date)} · ${part('hour')}:${part('minute')} PT`;
+  });
+  return `Updated · ${fmtDow(todayLocal(at))} · ${time} PT`;
 }
 
 export default async function Page() {

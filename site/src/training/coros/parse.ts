@@ -54,8 +54,6 @@ export type CorosNightHrv = {
   baseline: number | null;
 };
 
-export type CorosSleep = { date: string; score: number; asleepMin: number | null };
-
 export type CorosActivityDetail = {
   trainingLoad: number | null;
   aerobicTE: number | null;
@@ -84,14 +82,6 @@ export function clockToSec(s: string): number | null {
   const parts = s.trim().split(':').map(Number);
   if (!parts.length || parts.some((n) => !Number.isFinite(n))) return null;
   return parts.reduce((acc, n) => acc * 60 + n, 0);
-}
-
-/** "7h 47min" | "49 min" | "8h" → minutes. */
-function durationToMin(s: string): number | null {
-  const h = /(\d+)\s*h/.exec(s);
-  const m = /(\d+)\s*min/.exec(s);
-  if (!h && !m) return null;
-  return (h ? Number(h[1]) * 60 : 0) + (m ? Number(m[1]) : 0);
 }
 
 const num = (re: RegExp, s: string): number | null => {
@@ -203,22 +193,6 @@ export function parseSleepHrv(raw: string): CorosNightHrv[] {
       high: m[5] ? Number(m[5]) : null,
       baseline: m[6] ? Number(m[6]) : null,
     }))
-    .sort((a, b) => (a.date < b.date ? -1 : 1));
-}
-
-export function parseSleepOverview(raw: string): CorosSleep[] {
-  const text = unwrapText(raw);
-  return dateBlocks(text, /^(\d{4}-\d{2}-\d{2})\s*\nSleep Score:/gm)
-    .map(([date, body]) => {
-      const score = num(/^\s*(\d+)/, body);
-      const asleep = /Main Sleep \(asleep\):\s*([^\n]+)/.exec(body);
-      return {
-        date,
-        score: score ?? Number.NaN,
-        asleepMin: asleep ? durationToMin(asleep[1]) : null,
-      };
-    })
-    .filter((s) => Number.isFinite(s.score))
     .sort((a, b) => (a.date < b.date ? -1 : 1));
 }
 

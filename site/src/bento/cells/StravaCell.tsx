@@ -12,6 +12,7 @@
  */
 
 import { clock, km1, pace } from '@/training/derive';
+import { usePolling } from '@/training/ui/usePolling';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 export type TrainingSummary = {
@@ -65,26 +66,17 @@ export function StravaCell() {
         if (request.current === controller) request.current = null;
       });
   }, []);
-  useEffect(() => {
-    load();
-    // The first read can start a server-side source refresh. Pick up its
-    // result here, just as /training does.
-    const timer = window.setInterval(load, 30_000);
-    window.addEventListener('focus', load);
-    window.addEventListener('pageshow', load);
-    window.addEventListener('online', load);
-    document.addEventListener('visibilitychange', load);
-    return () => {
-      window.clearInterval(timer);
-      window.removeEventListener('focus', load);
-      window.removeEventListener('pageshow', load);
-      window.removeEventListener('online', load);
-      document.removeEventListener('visibilitychange', load);
+  // The first read can start a server-side source refresh. Polling picks up
+  // its result here, just as /training does.
+  usePolling(load);
+  useEffect(
+    () => () => {
       request.current?.abort();
       request.current = null;
       lastAttempt.current = 0;
-    };
-  }, [load]);
+    },
+    [],
+  );
   const run = summary && summary !== 'error' ? summary.run : null;
   const loading = summary === null;
   // The whole cell links to the run on Strava, once it's known to be there.
