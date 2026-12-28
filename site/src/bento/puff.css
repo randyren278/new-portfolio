@@ -1,5 +1,4 @@
-html.puff-theme,
-.puff-bento {
+html.puff-theme {
   color-scheme: dark;
   --bg: var(--surface-page);
   --ink: #eee7d7;
@@ -66,13 +65,11 @@ html.puff-theme,
   /* 2px, not more: the topbar buttons sit 4px from the viewport edge. */
   outline-offset: 2px;
 }
-.puff-bento .cell-contact {
-  position: relative;
-}
 .correspondence-puff {
-  float: right;
-  position: relative;
-  margin: -14px 0 0 8px;
+  position: absolute;
+  top: var(--inset-y);
+  right: var(--inset-x);
+  margin: 0;
   width: 56px;
   height: 48px;
   padding: 0;
@@ -85,8 +82,8 @@ html.puff-theme,
 }
 .puff-greeting {
   position: absolute;
-  right: 0;
-  bottom: 100%;
+  right: 4px;
+  top: 100%;
   font-size: 10px;
   color: var(--muted);
   white-space: nowrap;
@@ -102,20 +99,8 @@ html.puff-theme,
 html.puff-theme body {
   background: var(--bg);
 }
-.correspondence-puff {
-  position: absolute;
-  top: var(--inset-y);
-  right: var(--inset-x);
-  margin: 0;
-  float: none;
-}
 .puff-bento .cell-contact .kicker {
   padding-right: 62px;
-}
-.puff-greeting {
-  right: 4px;
-  top: 100%;
-  bottom: auto;
 }
 
 /* Preserve the original topbar footprints; 44px hit areas do not size grid rows.
@@ -164,18 +149,12 @@ html.puff-theme body {
     grid-template-rows: auto minmax(0, 1fr) auto;
     padding: 18px clamp(20px, 3vw, 44px);
     gap: 14px;
+    --inset-y: 18px;
+    --inset-x: 22px;
   }
   .puff-bento .bento-grid {
     grid-template-rows: repeat(6, minmax(0, 1fr));
     gap: 12px;
-  }
-  .puff-bento {
-    --inset-y: 18px;
-    --inset-x: 22px;
-  }
-  .puff-bento .cell-photo {
-    padding: 0;
-    aspect-ratio: auto;
   }
   .puff-bento .kicker {
     margin-bottom: 12px;
@@ -221,13 +200,8 @@ html.puff-theme body {
   .puff-bento {
     padding-block: 12px;
     gap: 10px;
-  }
-  .puff-bento {
     --inset-y: 14px;
     --inset-x: 18px;
-  }
-  .puff-bento .cell-photo {
-    padding: 0;
   }
   .puff-bento .projects-row {
     padding-block: 7px;
