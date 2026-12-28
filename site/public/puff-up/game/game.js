@@ -54,18 +54,13 @@ function nextSeed(previous) {
 }
 // Local testing only: ?stars=3 on localhost starts each climb with a charged rescue,
 // ?from=1180 starts it that many metres up, and ?streak=49 starts it that far into a streak.
-const testStars =
+const testNumber = (name) =>
     location.hostname === 'localhost'
-      ? Math.min(3, Number(new URLSearchParams(location.search).get('stars')) || 0)
+      ? Math.max(0, Number(new URLSearchParams(location.search).get(name)) || 0)
       : 0,
-  testFrom =
-    location.hostname === 'localhost'
-      ? Math.max(0, Number(new URLSearchParams(location.search).get('from')) || 0)
-      : 0,
-  testStreak =
-    location.hostname === 'localhost'
-      ? Math.max(0, Number(new URLSearchParams(location.search).get('streak')) || 0)
-      : 0;
+  testStars = Math.min(3, testNumber('stars')),
+  testFrom = testNumber('from'),
+  testStreak = testNumber('streak');
 const freshRun = (seed) => (testFrom ? climbFrom(seed, testFrom) : createRun(seed));
 // draw() blends `previous` (the state before the latest fixed step) into `run`.
 let run = freshRun(nextSeed()),
@@ -106,25 +101,7 @@ Object.defineProperty(window, 'puffClimb', {
   get: () =>
     Object.freeze({
       running,
-      started,
-      best,
-      bot: pilot !== null,
-      visual: Object.freeze(sampleGameVisual(run)),
-      run: Object.freeze({
-        ...run,
-        brokenPlatforms: Object.freeze(
-          run.brokenPlatforms.map((repair) =>
-            Object.freeze({
-              readyAt: repair.readyAt,
-              platform: Object.freeze({ ...repair.platform }),
-            }),
-          ),
-        ),
-        player: Object.freeze({ ...run.player, events: Object.freeze([...run.player.events]) }),
-        platforms: Object.freeze(run.platforms.map((p) => Object.freeze({ ...p }))),
-        lastLanding: run.lastLanding ? Object.freeze({ ...run.lastLanding }) : null,
-        effects: Object.freeze(run.effects.map((e) => Object.freeze({ ...e }))),
-      }),
+      run,
       inputs: Object.freeze({
         keys: Object.freeze([...keys]),
         pointerAxis,

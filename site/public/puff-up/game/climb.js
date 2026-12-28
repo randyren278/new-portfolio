@@ -192,8 +192,8 @@ export function zoneForScore(score, seed) {
     modifier = seed === undefined ? null : modifierFor(seed, index);
   return modifier ? { ...zone, ...MODIFIERS[modifier], modifier } : zone;
 }
-/** The rising line's speed in px per second, in `zone`, after a landing on a ledge of `pace`. */
 export const SURGE_MS = Object.freeze([6000, 4000]);
+/** The rising line's speed in px per second, in `zone`, after a landing on a ledge of `pace`. */
 export function lineSpeed(zone, pace, timeMs) {
   if (zone.surge)
     return timeMs % (SURGE_MS[0] + SURGE_MS[1]) < SURGE_MS[0] ? zone.scroll * PRESS * 10 : 0;
