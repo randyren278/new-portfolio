@@ -208,23 +208,11 @@ export function ufoAt(rescue, t, puffX, puffY, cameraY, floor) {
 }
 /** The tractor beam, drawn behind Puff: a dithered column of 2 px cells on Puff's pixel grid,
  * shimmering upward, with gold motes rising through it. */
-let checks = null;
 export function drawBeam(ctx, ufo, puffX, puffY, cameraY, t) {
   if (!ufo?.beam) return;
-  // Two 2 px checkerboards, one each way round; swapping them makes the beam shimmer.
-  if (!checks)
-    checks = [0, 2].map((offset) => {
-      const tile = document.createElement('canvas');
-      tile.width = tile.height = 4;
-      const g = tile.getContext('2d');
-      g.fillStyle = 'rgba(238,229,210,0.18)';
-      g.fillRect(offset, 0, 2, 2);
-      g.fillRect(2 - offset, 2, 2, 2);
-      return ctx.createPattern(tile, 'repeat');
-    });
   const top = Math.round((ufo.y - cameraY + 12) / 2) * 2,
     bottom = Math.round((puffY - cameraY + 6) / 2) * 2,
-    inner = checks[Math.floor(t / 110) % 2];
+    inner = dither(ctx, 'rgba(238,229,210,0.18)', Math.floor(t / 110) % 2);
   for (let y = top; y < bottom; y += 2) {
     const u = (y - top) / (bottom - top),
       half = Math.round((10 + 34 * u) / 2) * 2,

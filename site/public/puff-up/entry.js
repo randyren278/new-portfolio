@@ -14,7 +14,6 @@ export function mountGame(
   const reducedQuery = matchMedia('(prefers-reduced-motion: reduce)');
   let state = 'portfolio',
     phase = 'idle',
-    ready = false,
     serial = 0,
     returnScroll = { x: 0, y: 0 },
     frame = null,
@@ -79,9 +78,8 @@ export function mountGame(
     state = next;
     root.dataset.state = next;
   }
-  ready = true;
   function invite() {
-    if (disposed || state !== 'portfolio' || !ready) return;
+    if (disposed || state !== 'portfolio') return;
     returnScroll = { x: window.scrollX, y: window.scrollY };
     update('invite');
     $('invite').showModal();
@@ -202,11 +200,6 @@ export function mountGame(
         sheet.textContent = 'body[data-handoff] .pause-label{visibility:hidden}';
         frame.contentDocument.head.append(sheet);
         resolve(api);
-      };
-      frame.onerror = () => {
-        clearTimeout(gameLoadTimer);
-        cancelGameLoad = null;
-        reject(Error('The game could not load'));
       };
       gameWrap.replaceChildren(frame);
     });
@@ -548,25 +541,11 @@ export function mountGame(
       Object.freeze({
         state,
         phase,
-        ready,
         gameMounted: !!frame,
         gameRunning: !!frame?.contentWindow?.puffClimb?.running,
-        gameSeed: frame?.contentWindow?.puffClimb?.run.seed ?? null,
-        reduced: reducedQuery.matches,
         staticStars: sky?.starCount ?? 0,
-        twinkles: sky?.twinkles.length ?? 0,
-        twinklesEmitted: sky?.twinkled ?? 0,
-        pendingTwinkle: !!twinkleTimer,
-        shootingStarsEmitted: sky?.emitted ?? 0,
-        shootingDirections: sky?.directions ?? [],
-        shootingStars: sky?.shots.length ?? 0,
-        skyAnimating: !!skyRAF,
-        heroAnimating: !!heroRAF,
-        pendingMeteor: !!meteorTimer,
-        portfolioInert: page.inert,
         hero: lastHero ? structuredClone(lastHero) : null,
         returnScroll: { ...returnScroll },
-        portfolioScroll: { x: window.scrollX, y: window.scrollY },
       }),
   });
   const oldOverflow = document.body.style.overflow,
@@ -602,8 +581,6 @@ export function mountGame(
     removeEventListener('resize', resize);
     document.removeEventListener('visibilitychange', visibility);
     removeEventListener('pagehide', hide);
-    root.removeEventListener('pointerdown', pointerModality, true);
-    root.removeEventListener('keydown', keyboardModality, true);
     document.body.style.overflow = oldOverflow;
     Object.assign(page.style, oldPageStyle);
     page.inert = oldInert;

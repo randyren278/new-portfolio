@@ -1,158 +1,26 @@
 import { sampleAirFeet } from './flight-pose.js';
 
-/** Puff's approved 56×48 drawing, articulated for a seekable local review lab. */
-export const PUFF_BOUNDS = Object.freeze({ width: 56, height: 48 });
+/** Puff's approved 56×48 drawing, articulated for animation. */
 export const PUFF_PIVOT = Object.freeze({ x: 28, y: 40 });
-// Stable simulation bounds; artwork squash, feet and helmet do not change them.
-export const PUFF_COLLISION = Object.freeze({ x: 15, y: 21, width: 27, height: 19 });
-const define = (id, label, group, durationMs, fps, loop, description) =>
-  Object.freeze({ id, label, group, durationMs, fps, loop, description });
+const define = (id, durationMs, fps, loop) => Object.freeze({ id, durationMs, fps, loop });
 export const ANIMATIONS = Object.freeze([
-  define(
-    'idle',
-    'Idle + blink',
-    'Personality',
-    4000,
-    12,
-    true,
-    'A slow breath and one quiet blink. Feet stay planted.',
-  ),
-  define(
-    'look',
-    'Look around',
-    'Personality',
-    2800,
-    12,
-    false,
-    'The eyes lead a curious glance, then return to you.',
-  ),
-  define(
-    'hello',
-    'Little hello',
-    'Personality',
-    1800,
-    16,
-    false,
-    'A small lift and two tiny, body-connected waves.',
-  ),
-  define(
-    'walk',
-    'Walk',
-    'Ground',
-    800,
-    16,
-    true,
-    'Alternating planted and lifted feet, with a small body bob.',
-  ),
-  define(
-    'run',
-    'Run',
-    'Ground',
-    560,
-    20,
-    true,
-    'Quick tucked steps with a planted push, soft compression and a springy recovery.',
-  ),
-  define(
-    'turn',
-    'Sway',
-    'Personality',
-    1800,
-    20,
-    true,
-    'A gentle front-facing sway inside the bubble, with the lower body softly anchored.',
-  ),
-  define(
-    'brake',
-    'Brake',
-    'Ground',
-    650,
-    20,
-    false,
-    'A planted stance absorbs forward momentum, then quietly settles.',
-  ),
-  define(
-    'jump',
-    'Jump arc',
-    'Air',
-    1500,
-    20,
-    false,
-    'Crouch, launch, tuck at the apex, fall, then land.',
-  ),
-  define('fall', 'Fall', 'Air', 900, 16, true, 'Feet and arms spread slightly while Puff falls.'),
-  define(
-    'soft-land',
-    'Soft landing',
-    'Landing',
-    600,
-    20,
-    false,
-    'A modest body squash and quiet recovery inside a rigid helmet.',
-  ),
-  define(
-    'hard-land',
-    'Hard landing',
-    'Landing',
-    900,
-    20,
-    false,
-    'A stronger squash, staggered feet, blink and two settling beats.',
-  ),
-  define(
-    'bounce',
-    'Bounce',
-    'Landing',
-    1000,
-    20,
-    true,
-    'Compression launches the next bounce; feet tuck then extend.',
-  ),
-  define(
-    'hit',
-    'Hit + tumble',
-    'Recovery',
-    1400,
-    20,
-    false,
-    'Travel backward, roll around the body center and settle into a defeated pose.',
-  ),
-  define(
-    'respawn',
-    'Respawn',
-    'Recovery',
-    1200,
-    20,
-    false,
-    'Reappear with a small stretch, a blink and a steady landing.',
-  ),
-  define(
-    'celebrate',
-    'Collect + celebrate',
-    'Reward',
-    1700,
-    20,
-    false,
-    'Two small hops, a lifted arm and a pair of little stars.',
-  ),
-  define(
-    'boost',
-    'Boost',
-    'Reward',
-    1200,
-    20,
-    false,
-    'Anticipation, an upward burst and a small warm rocket trail.',
-  ),
-  define(
-    'rocket',
-    'Rocket',
-    'Reward',
-    3900,
-    60,
-    false,
-    'A rattling crouch held down as the engine lights, lift-off with both arms up, the climb, then the engine cuts out, Puff coasts up and drops feet first. The game draws the flame.',
-  ),
+  define('idle', 4000, 12, true),
+  define('look', 2800, 12, false),
+  define('hello', 1800, 16, false),
+  define('walk', 800, 16, true),
+  define('run', 560, 20, true),
+  define('turn', 1800, 20, true),
+  define('brake', 650, 20, false),
+  define('jump', 1500, 20, false),
+  define('fall', 900, 16, true),
+  define('soft-land', 600, 20, false),
+  define('hard-land', 900, 20, false),
+  define('bounce', 1000, 20, true),
+  define('hit', 1400, 20, false),
+  define('respawn', 1200, 20, false),
+  define('celebrate', 1700, 20, false),
+  define('boost', 1200, 20, false),
+  define('rocket', 3900, 60, false),
 ]);
 const byId = new Map(ANIMATIONS.map((a) => [a.id, a]));
 const TAU = Math.PI * 2;
@@ -762,12 +630,12 @@ function rect(ctx, x, y, w, h, color) {
   ctx.fillStyle = color;
   ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
 }
-function foot(ctx, x, dx, dy, rotation) {
+function foot(ctx, x, dx, dy, rotation, fill = polygon) {
   ctx.save();
   ctx.translate(x + 2.5 + dx, 35 + dy);
   ctx.rotate((rotation * Math.PI) / 180);
   ctx.translate(-2.5, -35);
-  polygon(
+  fill(
     ctx,
     [
       [0, 35],
@@ -828,7 +696,6 @@ function renderApprovedPuff(
     y = 0,
     scale = 4,
     direction = 'right',
-    overlays = false,
   } = {},
 ) {
   const p = samplePose(animation, timeMs, { direction });
@@ -866,15 +733,6 @@ function renderApprovedPuff(
   ctx.save();
   star(ctx, 52, 15, p.starAmount * 0.9);
   ctx.restore();
-  if (overlays) {
-    ctx.strokeStyle = '#91c7e8';
-    ctx.lineWidth = 0.4;
-    ctx.strokeRect(0.2, 0.2, 55.6, 47.6);
-    ctx.strokeStyle = '#e9be76';
-    ctx.strokeRect(PUFF_COLLISION.x, PUFF_COLLISION.y, PUFF_COLLISION.width, PUFF_COLLISION.height);
-    rect(ctx, PUFF_PIVOT.x - 2, PUFF_PIVOT.y, 5, 1, '#e78383');
-    rect(ctx, PUFF_PIVOT.x, PUFF_PIVOT.y - 2, 1, 5, '#e78383');
-  }
   ctx.restore();
   return p;
 }
@@ -887,26 +745,6 @@ function solidPolygon(ctx, points, color) {
   points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
   ctx.closePath();
   ctx.fill();
-}
-function solidFoot(ctx, x, dx, dy, rotation) {
-  ctx.save();
-  ctx.translate(x + 2.5 + dx, 35 + dy);
-  ctx.rotate((rotation * Math.PI) / 180);
-  ctx.translate(-2.5, -35);
-  solidPolygon(
-    ctx,
-    [
-      [0, 35],
-      [5, 35],
-      [5, 39],
-      [4, 40],
-      [1, 40],
-      [0, 39],
-    ],
-    COLORS.cream,
-  );
-  rect(ctx, 1, 39, 3, 1, COLORS.shade);
-  ctx.restore();
 }
 const APPROVED = new Set(['idle', 'look', 'respawn', 'soft-land']);
 const GROUNDED = new Set(['walk', 'run', 'brake']);
@@ -996,7 +834,6 @@ export function renderPuff(ctx, options = {}) {
     y = 0,
     scale = 4,
     direction = 'right',
-    overlays = false,
     flight = null,
   } = options;
   if (APPROVED.has(animation) || !byId.has(animation)) return renderApprovedPuff(ctx, options);
@@ -1018,8 +855,8 @@ export function renderPuff(ctx, options = {}) {
   ctx.translate(-26, -pivotY);
   if (grounded) {
     // Keep supporting feet on the floor while the body/helmet carry weight.
-    solidFoot(ctx, 17, p.leftFootX, p.leftFootY, 0);
-    solidFoot(ctx, 30, p.rightFootX, p.rightFootY, 0);
+    foot(ctx, 17, p.leftFootX, p.leftFootY, 0, solidPolygon);
+    foot(ctx, 30, p.rightFootX, p.rightFootY, 0, solidPolygon);
     ctx.save();
     ctx.translate(26 + p.offsetX, 30 + p.offsetY);
     ctx.rotate((p.rotation * Math.PI) / 180);
@@ -1029,8 +866,8 @@ export function renderPuff(ctx, options = {}) {
     ctx.restore();
   } else {
     revisedBody(ctx, p);
-    solidFoot(ctx, 17, p.leftFootX, p.leftFootY, p.leftFootRotation);
-    solidFoot(ctx, 30, p.rightFootX, p.rightFootY, p.rightFootRotation);
+    foot(ctx, 17, p.leftFootX, p.leftFootY, p.leftFootRotation, solidPolygon);
+    foot(ctx, 30, p.rightFootX, p.rightFootY, p.rightFootRotation, solidPolygon);
     rigidHelmet(ctx, p.direction);
     if (animation === 'boost') rocketTrail(ctx, p);
   }
@@ -1041,22 +878,13 @@ export function renderPuff(ctx, options = {}) {
   ctx.save();
   star(ctx, 52, 15, p.starAmount * 0.9);
   ctx.restore();
-  if (overlays) {
-    ctx.strokeStyle = '#91c7e8';
-    ctx.lineWidth = 0.4;
-    ctx.strokeRect(0.2, 0.2, 55.6, 47.6);
-    ctx.strokeStyle = '#e9be76';
-    ctx.strokeRect(PUFF_COLLISION.x, PUFF_COLLISION.y, PUFF_COLLISION.width, PUFF_COLLISION.height);
-    rect(ctx, PUFF_PIVOT.x - 2, PUFF_PIVOT.y, 5, 1, '#e78383');
-    rect(ctx, PUFF_PIVOT.x, PUFF_PIVOT.y - 2, 1, 5, '#e78383');
-  }
   ctx.restore();
   return p;
 }
 
 function renderSway(
   ctx,
-  { timeMs = 0, x = 0, y = 0, scale = 4, direction = 'right', overlays = false } = {},
+  { timeMs = 0, x = 0, y = 0, scale = 4, direction = 'right' } = {},
 ) {
   const p = samplePose('turn', timeMs, { direction });
   // Only the upper pebble rocks. Every body vertex at/below y33, all underside
@@ -1071,23 +899,14 @@ function renderSway(
   ctx.translate(28, 0);
   ctx.scale(p.direction, 1);
   ctx.translate(-26, 0);
-  solidFoot(ctx, 17, 0, 0, 0);
-  solidFoot(ctx, 30, 0, 0, 0);
+  foot(ctx, 17, 0, 0, 0, solidPolygon);
+  foot(ctx, 30, 0, 0, 0, solidPolygon);
   solidPolygon(ctx, upper(BODY), COLORS.cream);
   solidPolygon(ctx, SHADE, COLORS.shade);
   rect(ctx, 19 + shift(28) + p.lookX, 28, 2, 2, COLORS.eye);
   rect(ctx, 29 + shift(28) + p.lookX, 28, 2, 2, COLORS.eye);
   rigidHelmet(ctx, p.direction);
   ctx.restore();
-  if (overlays) {
-    ctx.strokeStyle = '#91c7e8';
-    ctx.lineWidth = 0.4;
-    ctx.strokeRect(0.2, 0.2, 55.6, 47.6);
-    ctx.strokeStyle = '#e9be76';
-    ctx.strokeRect(PUFF_COLLISION.x, PUFF_COLLISION.y, PUFF_COLLISION.width, PUFF_COLLISION.height);
-    rect(ctx, PUFF_PIVOT.x - 2, PUFF_PIVOT.y, 5, 1, '#e78383');
-    rect(ctx, PUFF_PIVOT.x, PUFF_PIVOT.y - 2, 1, 5, '#e78383');
-  }
   ctx.restore();
   return p;
 }

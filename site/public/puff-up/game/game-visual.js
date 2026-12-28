@@ -38,5 +38,5 @@ export function sampleGameVisual(run) {
       };
     return { animation: 'fall', time: p.timeMs };
   }
-  return { animation: p.motion === 'idle' ? 'turn' : p.motion, time: p.timeMs };
+  return { animation: 'turn', time: p.timeMs };
 }

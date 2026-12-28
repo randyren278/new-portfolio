@@ -47,10 +47,10 @@ function impulse(ctx, seconds) {
   return buffer;
 }
 
-// lookahead: how far ahead bars are scheduled; an offline render passes its whole length.
-export function createMusic(ctx, output, seed = 0x5ace, lookahead = 1.5) {
+const LOOKAHEAD = 1.5; // seconds of bars scheduled ahead
+export function createMusic(ctx, output) {
   const v = TRACK;
-  let rng = seed >>> 0;
+  let rng = 0x5ace;
   const random = () => {
     rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0;
     return rng / 4294967296;
@@ -217,17 +217,14 @@ export function createMusic(ctx, output, seed = 0x5ace, lookahead = 1.5) {
     phrase(t, chord, rest);
     if (random() < v.bells) bell(t + random() * BAR, chord.tones[Math.floor(random() * 5)] + 24);
   }
-  // Bars are scheduled `lookahead` seconds ahead; a timer tops the queue up four times a second.
+  // Bars are scheduled LOOKAHEAD seconds ahead; a timer tops the queue up four times a second.
   function tick() {
-    while (nextBar < ctx.currentTime + lookahead) {
+    while (nextBar < ctx.currentTime + LOOKAHEAD) {
       scheduleBar(nextBar, bar++);
       nextBar += BAR;
     }
   }
   return {
-    get playing() {
-      return playing;
-    },
     /** Pitches (MIDI) of the chord sounding now, for effects that should sit in key. */
     chordTones() {
       // nextBar is when bar index `bar` will start, so the bar sounding now is this many back.

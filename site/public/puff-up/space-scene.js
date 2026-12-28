@@ -34,10 +34,8 @@ export function createSpaceScene(host, previousDirections = []) {
   const shots = [],
     twinkles = [],
     directions = previousDirections.slice(-3);
-  let emitted = 0,
-    twinkled = 0,
-    // Device-pixel boxes the last frame drew into; whole pixels, so the clip has no soft edge.
-    painted = [];
+  // Device-pixel boxes the last frame drew into; whole pixels, so the clip has no soft edge.
+  let painted = [];
   const box = (x0, y0, x1, y1) => [
     Math.floor((Math.min(x0, x1) - 2) * dpr),
     Math.floor((Math.min(y0, y1) - 2) * dpr),
@@ -139,7 +137,6 @@ export function createSpaceScene(host, previousDirections = []) {
       life: 1.15 + Math.random() * 0.25,
       length: 65 + Math.random() * 35,
     });
-    emitted++;
   }
   function twinkle() {
     if (twinkles.length) return;
@@ -148,7 +145,6 @@ export function createSpaceScene(host, previousDirections = []) {
       time: 0,
       life: 1.6,
     });
-    twinkled++;
   }
   function stop() {
     shots.length = 0;
@@ -166,12 +162,6 @@ export function createSpaceScene(host, previousDirections = []) {
     shoot,
     twinkle,
     stop,
-    get emitted() {
-      return emitted;
-    },
-    get twinkled() {
-      return twinkled;
-    },
     get directions() {
       return [...directions];
     },

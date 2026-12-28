@@ -1,15 +1,6 @@
 /** Pure fixed-step movement for the local Puff playground. y is foot baseline. */
 export const WORLD = Object.freeze({ width: 640, height: 620 });
 export const COLLIDER = Object.freeze({ halfWidth: 24, height: 38 });
-export const PLATFORMS = Object.freeze(
-  [
-    { id: 'floor', x: 0, y: 575, width: 640 },
-    { id: '01', x: 70, y: 470, width: 160 },
-    { id: '02', x: 310, y: 365, width: 160 },
-    { id: '03', x: 75, y: 260, width: 160 },
-    { id: '04', x: 340, y: 155, width: 180 },
-  ].map(Object.freeze),
-);
 export const FIXED_DT = 1 / 120;
 export const DEFAULT_TUNING = Object.freeze({
   moveSpeed: 260,
@@ -44,7 +35,6 @@ export function createState() {
     grounded: true,
     platformId: 'floor',
     facing: 'right',
-    motion: 'idle',
     landed: false,
     landSpeed: 0,
     jumpCount: 0,
@@ -64,19 +54,13 @@ function jump(s, t) {
   s.jumpCount++;
   s.events.push('jump');
 }
-function motion(s, axis) {
-  if (!s.grounded) return s.vy < -40 ? 'rise' : s.vy > 40 ? 'fall' : 'apex';
-  if (Math.abs(s.vx) < 8) return 'idle';
-  if (axis === 0 && Math.abs(s.vx) > 80) return 'brake';
-  return Math.abs(s.vx) > 150 ? 'run' : 'walk';
-}
 /** Returns a NEW plain state; never mutates input state, input or tuning. */
 export function step(
   state,
   input = {},
   dtSeconds = FIXED_DT,
   tuning = DEFAULT_TUNING,
-  platforms = PLATFORMS,
+  platforms,
 ) {
   const dt = Number.isFinite(dtSeconds) ? clamp(dtSeconds, 0, 1 / 30) : 0;
   const t = { ...DEFAULT_TUNING, ...tuning };
@@ -141,6 +125,5 @@ export function step(
       }
     } else s.y = proposedY;
   } else s.vy = 0;
-  s.motion = motion(s, axis);
   return s;
 }
