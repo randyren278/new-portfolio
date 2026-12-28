@@ -48,6 +48,7 @@ async function answer(maximum = true) {
     : question.answers[0];
   await call('fill', '#answer', entry.name, '--tab', tab);
   await call('press', 'Enter', '--target', '#answer', '--tab', tab);
+  await wait('#next:not([disabled])');
   return entry.score;
 }
 async function finishCurrent(maximum = true) {
@@ -57,7 +58,7 @@ async function finishCurrent(maximum = true) {
     assert.equal(await evaluate('return document.querySelector("#screen").dataset.state'), 'feedback');
     assert.equal(await evaluate('return Boolean(document.querySelector("#again"))'), false);
     if ((await read('.round-top > span')).startsWith('07'))
-      assert.match(await read('#next'), /Surface/);
+      assert.match(await read('#next'), /Dive summary/);
     if (await evaluate('return Boolean(document.querySelector("#next"))')) await click('#next');
   }
   assert.ok(await evaluate('return Boolean(document.querySelector("#again"))'));
