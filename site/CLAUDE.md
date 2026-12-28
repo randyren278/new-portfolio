@@ -9,7 +9,7 @@ Guidance for Claude Code working in this repo. Read this first.
 `randyren.org` — a single-page portfolio built as a **Next.js 15 App Router
 site rendering a flat editorial bento grid**. Every cell is a React
 component; content is server-loaded from `src/content/data.ts`; the
-palette is a single light theme declared once at the top of `bento.css`.
+palette is a single dark theme declared once at the top of `puff.css`.
 
 The site's previous incarnation was a ~2,800-line vanilla-JS terminal
 engine at `src/studio/`. It was retired in favor of the bento in the
@@ -33,7 +33,7 @@ site/
 │   │   └── api/{strava,coros}/{connect,callback}/route.ts, api/training/summary
 │   ├── bento/                      — the home page (replaces the old src/studio)
 │   │   ├── BentoHome.tsx           — client wrapper, composes the 3×3 asymmetric grid
-│   │   ├── bento.css               — palette API + grid geometry + cell chrome
+│   │   ├── bento.css               — grid geometry + cell chrome
 │   │   ├── photos.ts               — photo pool + Fisher-Yates shuffle
 │   │   └── cells/
 │   │       ├── NameCell.tsx        — top-left corner (wordmark + one-line bio + status)
@@ -111,8 +111,7 @@ were stretching to 800px and the bio ran 120 characters a line.
 
 **Dark-only, since the Puff entrance (4123f4c).** `layout.tsx` puts
 `puff-theme` on `<html>`, and `html.puff-theme` in `src/bento/puff.css`
-overrides the original light palette that still sits in `bento.css`'s
-`:root`. It declares `color-scheme: dark`, so an OS-light visitor doesn't
+holds the palette. It declares `color-scheme: dark`, so an OS-light visitor doesn't
 get light scrollbars or UA surfaces on the dark page (the smoke asserts it).
 
 The live roles, all in that one `html.puff-theme` block:
@@ -286,7 +285,7 @@ Repo-specific:
 - **Prefer additions in `content/data.ts`** when the request is a
   content edit (a new plate, a new bio line, a new project).
 - **CSS changes go in `bento.css`, not inline.** Palette variables live
-  at the top; use them. Never introduce a hex outside those blocks.
+  at the top of `puff.css`; use them. Never introduce a hex outside those blocks.
 - **When touching layout or a cell, extend `smoke-bento.cjs` first**,
   then make it pass. The smoke doubles as the regression test.
 - **Server → client boundary.** The Strava route handlers, `page.tsx`,
