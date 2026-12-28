@@ -1,7 +1,8 @@
 // Phase 1 content loader: reads directly from the static snapshot in data.ts.
 // In Phase 2 this file gets rewritten to build the same shape from Postgres.
 // The signature (async function returning a ShellContent) stays stable so
-// page.tsx never has to change.
+// its callers keep working. The pages that call it are prerendered at build
+// time, so Phase 2 must also give them a `revalidate` or edits won't show up.
 
 import {
   ABOUT_TEXT,

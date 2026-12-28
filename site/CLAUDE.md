@@ -136,7 +136,8 @@ WCAG AA on `--bg`; the smokes' contrast sweeps reject anything that doesn't.
   ABOUT_TEXT, CONTACT_TEXT, RESUME, MAN, PLATE_DATA).
 - `src/content/loader.ts` — `loadShellContent()` returns the whole shape.
   Signature is stable; rewrite the body for Postgres in Phase 2 without
-  touching callers.
+  touching callers, except that the home, `/game` and `/preview` pages are
+  prerendered at build time and will then need a `revalidate`.
 - `src/app/page.tsx` — server component, calls `loadShellContent()` and
   the Strava loader in parallel, passes both as props to `<BentoHome>`.
 - **Add a new project:** add its entry to NOTES/MEDIUMS/ORDER/PLATE_DATA
