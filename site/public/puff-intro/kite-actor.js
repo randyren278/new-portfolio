@@ -42,7 +42,6 @@
       const inAir=p.y<this.ground-1,frame=inAir?12:Math.floor(this.steps*48)%48;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);ctx.drawImage(PuffPixels.kiteParts.bodyFor(frame,this.time%6.8>6.5&&this.time%6.8<6.65,k.x<p.x?-1:1),-44.8,-64,89.6,76.8);ctx.restore();this.onMove?.(p.x*this.scale,(p.y-31)*this.scale,this.w*this.scale,this.h*this.scale);
     }
     snapshot(){return{w:this.w,ground:this.ground,scale:this.scale,homeX:this.homeX,p:{...this.p},k:{...this.k},tail:this.tail.map(v=>({...v})),time:this.time,age:this.age,direction:this.direction,steps:this.steps}}
-    getRect(){return{left:Math.min(this.p.x-45,this.k.x-26)*this.scale,top:Math.min(this.p.y-64,this.k.y-25)*this.scale,w:(Math.abs(this.k.x-this.p.x)+90)*this.scale,h:(this.p.y-Math.min(this.p.y-64,this.k.y-25)+12)*this.scale}}
     stop(){this.stopped=true;cancelAnimationFrame(this.raf);this.observer.disconnect();this.canvas.remove()}
   }
   window.KiteActor=KiteActor;

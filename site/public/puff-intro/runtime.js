@@ -6,13 +6,9 @@ window.ReferenceModules = (() => {
     const exports = {}; cache.set(id, exports);
     const factory = factories.get(id);
     if (!factory) throw new Error(`Missing reference module ${id}`);
-    factory({i: require, s(table, alias) {
-      const target = alias == null ? exports : (cache.get(alias) || {});
-      if (alias != null) cache.set(alias, target);
-      for (let i = 0; i < table.length;) {
-        const name = table[i++], value = table[i++];
-        if (value === 0) Object.defineProperty(target, name, {value:table[i++], enumerable:true});
-        else Object.defineProperty(target, name, {get:value, enumerable:true});
+    factory({i: require, s(table) {
+      for (let i = 0; i < table.length; i += 3) {
+        Object.defineProperty(exports, table[i], {value:table[i + 2], enumerable:true});
       }
     }});
     return exports;
