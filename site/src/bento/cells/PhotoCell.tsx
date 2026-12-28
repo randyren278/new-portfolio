@@ -8,7 +8,7 @@ import type { ReadyPhoto } from '../usePhotoShuffle';
 /**
  * Photo cell — a flip card. The front is the photograph; clicking it turns
  * the card over to the verso, which shows how the frame beside it on the grid
- * was chosen to match its palette (see pickColorBand in ../photos.ts).
+ * was chosen to match its palette (see usePhotoShuffle).
  *
  * The verso shows this frame's five dominant tones as a ribbon, then the
  * paired photograph as a thumbnail with its own ribbon underneath — the

@@ -245,12 +245,7 @@ export function BentoHome({
                 return <NameCell key={section} aboutText={content.ABOUT_TEXT} />;
               case 'contact':
                 return (
-                  <ContactCell
-                    key={section}
-                    contactText={content.CONTACT_TEXT}
-                    puff
-                    onPuffPlay={openGame}
-                  />
+                  <ContactCell key={section} contact={content.CONTACT} onPuffPlay={openGame} />
                 );
               case 'projects':
                 return (

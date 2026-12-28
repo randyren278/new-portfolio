@@ -1,87 +1,52 @@
-// Snapshot of every editable content constant. This is what boots the
-// studio shell — a single source of truth passed as props to the client
-// wrapper. The literals below are the current canonical strings; edit here
-// (or wire this file up to a DB later) to change what the shell prints.
+// Every editable content constant for the site. Edit the copy here.
 
 /* eslint-disable */
-
-export const NOTES = {
-  sill: 'A windowsill that emails you. One shared collection of plants, a humidity sensor reporting to a home server, and a model that learns how often each plant actually needs water. One quiet email a day tells you what is thirsty.',
-  straits:
-    'A geopolitical oil dashboard I ran during the 2026 Middle East tensions. Live tanker positions across the Persian Gulf and Suez corridors, cross-referenced against sanctions lists, each vessel scored for dark fleet behavior. Posted to Reddit, ran for a month, shut down when the hosting bill arrived.',
-  bode: 'A tool that draws the Bode plot asymptotic approximation for you. Built out of frustration in Circuits II, where hand-deriving the straight-line gain and phase approximation kept going wrong — feed in a transfer function, get the plots instantly.',
-  hera: 'A second brain that sits underneath my Claude Code sessions. It reads itself into context before the model answers, and writes back what the session worked out once it ends. Pages that earn citations rise; pages that never do age out. I never file anything, so working is what curates it.',
-};
 
 export const MEDIUMS = {
   umbra: {
     title: 'UMBRA',
     year: 2026,
     medium: 'swift, webkit, cli + mcp',
-    dim: 'one browser, persistent signed-in tabs',
-    blurb: 'A browser for agents that leaves my screen alone.',
   },
   sill: {
     title: 'SILL',
     year: 2025,
     medium: 'react, supabase, sensor + ml',
-    dim: 'one windowsill, many inboxes',
-    blurb: 'A windowsill that emails you. A sensor and a learned model decide when to water.',
   },
   straits: {
     title: 'STRAITS',
     year: 2025,
     medium: 'ais, timescaledb, webgl',
-    dim: 'six corridors, one risk score',
-    blurb:
-      'Geopolitical oil dashboard. Live tanker positions, sanctions flags, and dark fleet scoring. Posted to Reddit, ran for a month.',
   },
   bode: {
     title: 'BODE',
     year: 2026,
     medium: 'typescript, react, control theory',
-    dim: 'one transfer function, two asymptotic plots',
-    blurb:
-      'Bode plot asymptotic approximation tool. Feed in a transfer function, get the straight-line gain and phase plots.',
   },
   hera: {
     title: 'HERA',
     year: 2026,
     medium: 'python, sqlite fts5 + vec, ollama',
-    dim: 'one vault, a hundred eyes',
-    blurb:
-      'A second brain for Claude Code. It reads itself into every session, and citations decide what it keeps.',
   },
   iris: {
     title: 'IRIS',
     year: 2026,
     medium: 'python, slack socket mode, macos launchd',
-    dim: 'one dm thread, one approval gate',
-    blurb:
-      'A Slack assistant that lives on my Mac. It researches on its own, and only acts once I approve it in the same thread.',
   },
   liminal: {
     title: 'LIMINAL',
     year: 2026,
     medium: 'rust, swift, sqlite',
-    dim: 'four sensors, one occupancy belief',
-    blurb:
-      'Turns a Mac into a sensorium. Camera, mic, wifi, and bluetooth become signals, never raw footage.',
   },
   hephaestus: {
     title: 'HEPHAESTUS',
     year: 2026,
     medium: 'rust, git worktrees, macos sandboxing',
-    dim: 'one genome, one arena, one promotion',
-    blurb:
-      'An evolutionary control plane for AI agents. Every change runs an arena match against the incumbent before it ships.',
   },
   idiolect: {
     title: 'IDIOLECT',
     year: 2026,
     medium: 'python, mlx, qwen3 lora',
-    dim: '655,538 texts, one voice',
-    blurb: 'A model fine-tuned on five years of my iMessages, so it texts the way I actually do.',
   },
 };
 
@@ -104,10 +69,12 @@ export const PHOTO_CAPTIONS: Record<string, string> = {};
 
 export const ABOUT_TEXT = `Randy is a design oriented engineer studying at the University of British Columbia. Currently focused on making agents feel like real collaborators; the kind you'd actually want to work with. Open to roles starting winter 2027.`;
 
-export const CONTACT_TEXT = `email     randyren278@gmail.com
-github    randyren278
-linkedin  /in/randyren278
-location  VANCOUVER, BC, PT/GMT-8`;
+export const CONTACT = [
+  { lab: 'EMAIL', val: 'randyren278@gmail.com', href: 'mailto:randyren278@gmail.com' },
+  { lab: 'GITHUB', val: 'randyren278', href: 'https://github.com/randyren278' },
+  { lab: 'LINKEDIN', val: '/in/randyren278', href: 'https://linkedin.com/in/randyren278' },
+  { lab: 'LOCATION', val: 'VANCOUVER, BC, PT/GMT-8' },
+];
 
 const RESUME_VERSION = 'f13a48092e2c';
 
@@ -121,89 +88,9 @@ export const RESUME = {
   downloadName: 'Randy_Ren_Resume.pdf',
 };
 
-export const MAN = {
-  pwd: {
-    name: 'pwd(1)',
-    desc: 'print the name of the current working directory.',
-    synopsis: 'pwd',
-    see: 'cd, ls',
-  },
-  ls: {
-    name: 'ls(1)',
-    desc: 'list directory contents in listing order.',
-    synopsis: 'ls [path]',
-    see: 'cd, cat',
-  },
-  cd: {
-    name: 'cd(1)',
-    desc: 'change directory. accepts absolute, relative, .. and ~.',
-    synopsis: 'cd [path]',
-    see: 'pwd, ls',
-  },
-  cat: {
-    name: 'cat(1)',
-    desc: 'concatenate and print files. studio notes animate on first view.',
-    synopsis: 'cat file',
-    see: 'open, ls',
-  },
-  open: {
-    name: 'open(1)',
-    desc: 'opens the full page for a project.',
-    synopsis: 'open project',
-    see: 'cat, ls',
-  },
-  hours: { name: 'hours(1)', desc: 'print hours.', synopsis: 'hours', see: 'contact' },
-  contact: {
-    name: 'contact(1)',
-    desc: 'print ways to reach the artist.',
-    synopsis: 'contact',
-    see: 'hours',
-  },
-  whoami: {
-    name: 'whoami(1)',
-    desc: 'print the user visiting this shell.',
-    synopsis: 'whoami',
-    see: 'help',
-  },
-  help: { name: 'help(1)', desc: 'list available commands.', synopsis: 'help', see: 'man' },
-  man: {
-    name: 'man(1)',
-    desc: 'display the manual page for a command.',
-    synopsis: 'man command',
-    see: 'help',
-  },
-  history: {
-    name: 'history(1)',
-    desc: 'print numbered command history for this session.',
-    synopsis: 'history',
-    see: '!! and !n',
-  },
-  clear: {
-    name: 'clear(1)',
-    desc: 'clear the terminal buffer. Ctrl-L is a shortcut.',
-    synopsis: 'clear',
-    see: 'help',
-  },
-  latest: {
-    name: 'latest(1)',
-    desc: 'render the most recent GPS activity as an inline field recording.',
-    synopsis: 'latest',
-    see: 'open',
-  },
-  theme: {
-    name: 'theme(1)',
-    desc: 'switch the shell palette. auto follows the system preference.',
-    synopsis: 'theme dark | light | auto',
-    see: 'help',
-  },
-};
-
 export const PLATE_DATA = {
   umbra: {
-    number: '01',
     title: 'Umbra',
-    year: 2026,
-    marker: 'PLATE',
     meta: [
       { lab: 'YEAR', val: '2026' },
       { lab: 'ROLE', val: 'EVERYTHING' },
@@ -217,10 +104,7 @@ export const PLATE_DATA = {
     ],
   },
   sill: {
-    number: '07',
     title: 'Sill',
-    year: 2025,
-    marker: 'PLATE',
     meta: [
       { lab: 'YEAR', val: '2025' },
       { lab: 'ROLE', val: 'EVERYTHING' },
@@ -237,10 +121,7 @@ export const PLATE_DATA = {
     ],
   },
   straits: {
-    number: '02',
     title: 'Straits',
-    year: 2025,
-    marker: 'PLATE',
     meta: [
       { lab: 'YEAR', val: '2025' },
       { lab: 'ROLE', val: 'EVERYTHING' },
@@ -257,10 +138,7 @@ export const PLATE_DATA = {
     ],
   },
   bode: {
-    number: '09',
     title: 'Bode',
-    year: 2026,
-    marker: 'PLATE',
     meta: [
       { lab: 'YEAR', val: '2026' },
       { lab: 'ROLE', val: 'EVERYTHING' },
@@ -277,10 +155,7 @@ export const PLATE_DATA = {
     ],
   },
   hera: {
-    number: '03',
     title: 'Hera',
-    year: 2026,
-    marker: 'PLATE',
     meta: [
       { lab: 'YEAR', val: '2026' },
       { lab: 'ROLE', val: 'EVERYTHING' },
@@ -294,10 +169,7 @@ export const PLATE_DATA = {
     ],
   },
   iris: {
-    number: '08',
     title: 'Iris',
-    year: 2026,
-    marker: 'PLATE',
     meta: [
       { lab: 'YEAR', val: '2026' },
       { lab: 'ROLE', val: 'EVERYTHING' },
@@ -311,10 +183,7 @@ export const PLATE_DATA = {
     ],
   },
   liminal: {
-    number: '05',
     title: 'Liminal',
-    year: 2026,
-    marker: 'PLATE',
     meta: [
       { lab: 'YEAR', val: '2026' },
       { lab: 'ROLE', val: 'EVERYTHING' },
@@ -328,10 +197,7 @@ export const PLATE_DATA = {
     ],
   },
   hephaestus: {
-    number: '04',
     title: 'Hephaestus',
-    year: 2026,
-    marker: 'PLATE',
     meta: [
       { lab: 'YEAR', val: '2026' },
       { lab: 'ROLE', val: 'EVERYTHING' },
@@ -345,10 +211,7 @@ export const PLATE_DATA = {
     ],
   },
   idiolect: {
-    number: '06',
     title: 'Idiolect',
-    year: 2026,
-    marker: 'PLATE',
     meta: [
       { lab: 'YEAR', val: '2026' },
       { lab: 'ROLE', val: 'EVERYTHING' },
@@ -359,41 +222,6 @@ export const PLATE_DATA = {
     essay: [
       "Every text I've ever sent sits in a SQLite database on my Mac: 655,538 of them, going back to 2020. Idiolect pulls them out, turns them into a training corpus, and fine-tunes a model on the result: not a chatbot with a personality prompt bolted on, but a model that learned, from a quarter million examples, that I answer in 17 characters and almost never use a period.",
       "Extraction, the corpus, and evaluation all run locally through MLX. Training ran there too, until a full pass would have taken about fifty hours. The fine-tune itself now runs as a cloud job over a scrubbed corpus, and the weights come straight back. They're never published.",
-    ],
-  },
-  about: {
-    number: null,
-    title: 'About',
-    year: null,
-    marker: 'COLOPHON',
-    meta: [
-      { lab: 'NAME', val: 'RANDY REN' },
-      { lab: 'BASED', val: 'VANCOUVER, BC' },
-      { lab: 'FOCUS', val: 'AI × INTERFACE' },
-    ],
-    plateCap: 'COLOPHON · RANDY REN · YVR',
-    motifKind: 'about',
-    essay: [
-      "Randy is a designer-engineer working at the seam between AI systems and human interfaces. Previously shipped consumer products used by millions; now focused on making agents feel like real collaborators — the kind you'd want in the room, not the kind that eats your afternoon.",
-      'Believes the best interfaces disappear until you need them, then arrive already knowing why. The work sits between two disciplines that rarely get invited to the same meeting: the one that decides what a system does, and the one that decides how it feels to use.',
-      'Currently open to select client work and staff-plus roles starting fall 2026. Prefers small teams and quiet rooms. Answers his own email.',
-    ],
-  },
-  contact: {
-    number: null,
-    title: 'Contact',
-    year: null,
-    marker: 'CORRESPONDENCE',
-    meta: [
-      { lab: 'EMAIL', val: 'randyren278@gmail.com' },
-      { lab: 'GITHUB', val: 'randyren278' },
-      { lab: 'LINKEDIN', val: '/in/randyren278' },
-    ],
-    plateCap: 'CORRESPONDENCE · RANDYREN278@GMAIL.COM',
-    motifKind: 'contact',
-    essay: [
-      'Open to select client work and staff-plus roles. Based in Vancouver but comfortable across time zones. Best reached by email; replies within a day.',
-      "I like problems where the interface is doing more than displaying — where the interaction itself changes the shape of the work. If that sounds like what you're building, write.",
     ],
   },
 };

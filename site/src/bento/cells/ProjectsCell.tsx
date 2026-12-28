@@ -95,11 +95,6 @@ export function ProjectsCell({ order, mediums, plates }: Props) {
     );
   }, []);
 
-  // Adjacent projects share the reading surface.
-  const navTo = (id: string) => {
-    setExpandedId(id);
-  };
-
   // Fade and lift the reading surface without resizing its text.
   useLayoutEffect(() => {
     if (!expandedId) return;
@@ -165,7 +160,6 @@ export function ProjectsCell({ order, mediums, plates }: Props) {
       <div className="projects-list">
         {order.map((id, i) => {
           const m = mediums[id];
-          if (!m) return null;
           const num = String(i + 1).padStart(2, '0');
           return (
             <button
@@ -220,15 +214,8 @@ export function ProjectsCell({ order, mediums, plates }: Props) {
                 × close
               </button>
               <div className="projects-plate-body">
-                {(() => {
-                  // Derive the plate number from ORDER position so it always
-                  // matches the list row (both 1-indexed, zero-padded). Falls
-                  // back to the stored number for plates not in ORDER.
-                  const displayNum = idx >= 0 ? String(idx + 1).padStart(2, '0') : expanded.number;
-                  return displayNum ? (
-                    <div className="projects-plate-number">{displayNum}</div>
-                  ) : null;
-                })()}
+                {/* From ORDER position, so it always matches the list row. */}
+                <div className="projects-plate-number">{String(idx + 1).padStart(2, '0')}</div>
                 <div className="projects-plate-title">{expanded.title}</div>
 
                 <div className="projects-plate-cols">
@@ -268,7 +255,11 @@ export function ProjectsCell({ order, mediums, plates }: Props) {
                 </div>
 
                 <div className="projects-plate-nav">
-                  <button type="button" disabled={!prevId} onClick={() => prevId && navTo(prevId)}>
+                  <button
+                    type="button"
+                    disabled={!prevId}
+                    onClick={() => prevId && setExpandedId(prevId)}
+                  >
                     {prevId ? (
                       <>
                         {'←︎'} PREV
@@ -278,7 +269,11 @@ export function ProjectsCell({ order, mediums, plates }: Props) {
                       '←︎ PREV'
                     )}
                   </button>
-                  <button type="button" disabled={!nextId} onClick={() => nextId && navTo(nextId)}>
+                  <button
+                    type="button"
+                    disabled={!nextId}
+                    onClick={() => nextId && setExpandedId(nextId)}
+                  >
                     {nextId ? (
                       <>
                         NEXT {'→︎'}

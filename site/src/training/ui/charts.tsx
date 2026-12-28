@@ -10,18 +10,7 @@
 
 import { type PointerEvent, useEffect, useRef, useState } from 'react';
 import type { CorosLoadDay } from '../coros/parse';
-import {
-  type Night,
-  type Week,
-  type WeekDay,
-  fmtDay,
-  fmtDow,
-  hm,
-  km1,
-  pace,
-  shift,
-  weekday,
-} from '../derive';
+import { type Week, type WeekDay, fmtDay, fmtDow, hm, km1, pace, shift, weekday } from '../derive';
 import { useTip } from './tip';
 
 export function useSize<T extends HTMLElement>() {
