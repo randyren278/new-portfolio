@@ -158,7 +158,6 @@ function setPlaying(playing) {
 function saveActive() {
   if (run?.mode === 'daily' && !run.complete) {
     progress.activeDaily = { run, deadline, feedback };
-    progress.activeDailies ??= {};
     progress.activeDailies[run.dateKey] = progress.activeDaily;
   }
   persist();
@@ -167,8 +166,7 @@ function dailyProgress(key) {
   const current = createRun({ dateKey: key });
   const saved = sameDailyPuzzle(progress.daily[key], current) ? progress.daily[key] :
     progress.history.find(value => sameDailyPuzzle(value, current));
-  const active = progress.activeDailies?.[key] ??
-    (progress.activeDaily?.run.dateKey === key ? progress.activeDaily : null);
+  const active = progress.activeDailies[key] ?? null;
   return {
     saved: sameDailyPuzzle(saved, current) ? saved : null,
     active: sameDailyPuzzle(active?.run, current) ? active : null,
@@ -198,9 +196,7 @@ function showHome(options = selected) {
       selected = { mode: 'unlimited', dateKey: dayKey(), category: 'all' };
       begin();
     };
-  if ($('#reset-time') && selected.dateKey !== dayKey())
-    $('#reset-time').textContent = 'today’s expedition';
-  if ($('#reset-time') && selected.dateKey === dayKey()) {
+  if ($('#reset-time')) {
     updateReset();
     interval = setInterval(updateReset, 1000);
   }
@@ -220,11 +216,9 @@ function begin() {
   if (followToday && selected.mode === 'daily') selected.dateKey = dayKey();
   // Read again so a completed daily dive in another tab stays completed.
   if (storage && persistent) progress = loadProgress(storage);
-  const { saved, active: savedActive } = dailyProgress(selected.dateKey);
+  const { saved, active } = dailyProgress(selected.dateKey);
   if (selected.mode === 'daily' && saved) return showResult(saved);
-  if (selected.mode === 'daily' && savedActive) {
-    const active = savedActive;
-    selected = { mode: 'daily', dateKey: active.run.dateKey, category: 'all' };
+  if (selected.mode === 'daily' && active) {
     run = active.run;
     feedback = Boolean(active.feedback && run.round > 0);
     deadline = active.deadline;
@@ -268,16 +262,10 @@ function tick() {
   const remaining = Math.max(0, deadline - Date.now());
   const seconds = Math.ceil(remaining / 1000);
   const timer = $('#timer');
-  if (timer) {
-    timer.innerHTML = `${seconds}<small>s</small>`;
-    timer.classList.toggle('urgent', seconds <= 5);
-  }
-  if ($('#time-bar')) $('#time-bar').style.width = `${(remaining / (DAY_SECONDS * 1000)) * 100}%`;
-  if (
-    seconds <= 5 &&
-    $('#time-announcement') &&
-    $('#time-announcement').dataset.seconds !== String(seconds)
-  ) {
+  timer.innerHTML = `${seconds}<small>s</small>`;
+  timer.classList.toggle('urgent', seconds <= 5);
+  $('#time-bar').style.width = `${(remaining / (DAY_SECONDS * 1000)) * 100}%`;
+  if (seconds <= 5 && $('#time-announcement').dataset.seconds !== String(seconds)) {
     $('#time-announcement').textContent = `${seconds} seconds remaining`;
     $('#time-announcement').dataset.seconds = String(seconds);
   }
@@ -315,7 +303,6 @@ function submitAnswer(timedOut, skipped = false) {
 function cancelReveal() {
   revealInFlight = false;
   scene.cancelJourney();
-  screen.setAttribute('aria-busy', 'false');
 }
 function answerComparison(question) {
   const examples = ratingExamples(question);
@@ -338,7 +325,6 @@ function renderFeedback({ animate = false } = {}) {
   screen.dataset.rarity = tier?.id ?? 'miss';
   screen.style.setProperty('--rarity-color', tier?.color ?? '#a5bad5');
   screen.dataset.state = animate ? 'journey' : 'feedback';
-  screen.setAttribute('aria-busy', 'false');
   const label =
     tier?.label ?? (answer.kind === 'timeout' ? 'THE CLOCK CAUGHT US' : 'Nothing landed');
   const message = provisionalRating(answer, question)
@@ -397,7 +383,6 @@ function renderFeedback({ animate = false } = {}) {
 function showResult(finished) {
   stopClock();
   cancelReveal();
-  screen.setAttribute('aria-busy', 'false');
   run = finished;
   selected = { mode: run.mode, dateKey: run.dateKey, category: run.category };
   feedback = false;
