@@ -46,6 +46,12 @@ const msg = (err: unknown) => (err instanceof Error ? err.message : String(err))
 
 const pending = new Map<string, Promise<unknown>>();
 
+/**
+ * The last row this instance read, per key. Callers share the value: treat it as read-only.
+ * version is Postgres's own text for fetched_at, because a JS Date drops its microseconds.
+ */
+const held = new Map<string, { version: string; value: unknown }>();
+
 /** Share the whole read/populate operation among same-process callers. */
 export function cached<T>(key: string, maxAgeSec: number, fetch: () => Promise<T>): Promise<T> {
   const hit = pending.get(key);
@@ -60,12 +66,21 @@ async function readCached<T>(key: string, maxAgeSec: number, fetch: () => Promis
   if (!conn) return local(key, maxAgeSec, fetch);
   let row: { value: T; stale: boolean } | undefined;
   try {
+    // Pages poll every 30 seconds but rows change every 15 minutes at most, so
+    // the value is only sent when it isn't the one already held.
+    const last = held.get(key);
     const res = await conn.query(
-      `select value, fetched_at < now() - make_interval(secs => $2) as stale
-         from randyren_site.training_cache where key = $1`,
-      [key, maxAgeSec],
+      `select version, changed, stale, case when changed then value end as value
+         from (select value, fetched_at::text as version,
+                      fetched_at::text is distinct from $3::text as changed,
+                      fetched_at < now() - make_interval(secs => $2) as stale
+                 from randyren_site.training_cache where key = $1) as t`,
+      [key, maxAgeSec, last?.version ?? null],
     );
-    row = res.rows[0];
+    const found = res.rows[0];
+    if (found?.changed) held.set(key, { version: found.version, value: found.value });
+    if (found)
+      row = { value: (found.changed ? found.value : last?.value) as T, stale: found.stale };
   } catch (err) {
     console.error(`[training-cache] read ${key}:`, msg(err));
     return local(key, maxAgeSec, fetch);
