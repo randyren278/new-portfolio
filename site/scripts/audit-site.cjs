@@ -134,13 +134,13 @@ async function headers() {
 
 async function photos() {
   console.log('\n== photos');
-  const files = (manifest.photos ?? manifest).map((p) => p.file ?? p.src ?? p).filter((f) => typeof f === 'string');
+  const files = manifest.flatMap((p) => [`/photos/${p.file}`, p.src]);
   const bad = [];
   for (const f of files) {
-    const res = await fetch(at(`/photos/${f.replace(/^\/?photos\//, '')}`), { method: 'HEAD' });
+    const res = await fetch(at(f), { method: 'HEAD' });
     if (!res.ok || !(res.headers.get('content-type') ?? '').startsWith('image/')) bad.push(`${f} ${res.status}`);
   }
-  check(files.length > 0 && bad.length === 0, `all ${files.length} manifest photos load${bad.length ? `: ${bad.join(', ')}` : ''}`);
+  check(files.length > 0 && bad.length === 0, `all ${files.length} manifest photo files load${bad.length ? `: ${bad.join(', ')}` : ''}`);
 }
 
 // ------------------------------------------------------------- browser pass

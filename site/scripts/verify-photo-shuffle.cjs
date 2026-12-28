@@ -64,12 +64,12 @@ const url = process.env.BASE_URL || 'http://127.0.0.1:4390';
         if (rejected++ === 0) await route.fulfill({ status: 404, body: '' });
         else await route.continue();
       };
-      await page.route('**/photos/*.jpg', broken);
+      await page.route('**/photo-web/*.webp', broken);
       const beforeBroken = await names();
       await button.click();
       await wait();
       assert((await names()).every(name => !beforeBroken.includes(name)));
-      await page.unroute('**/photos/*.jpg', broken);
+      await page.unroute('**/photo-web/*.webp', broken);
       console.log(`${viewport.width}px: real 404 replaced automatically`);
 
       let stalled = false;
@@ -78,7 +78,7 @@ const url = process.env.BASE_URL || 'http://127.0.0.1:4390';
         if (!stalled) { stalled = true; held = route; }
         else await route.continue();
       };
-      await page.route('**/photos/*.jpg', slow);
+      await page.route('**/photo-web/*.webp', slow);
       const beforeSlow = await names();
       await button.click();
       await page.waitForTimeout(1000);
@@ -86,17 +86,17 @@ const url = process.env.BASE_URL || 'http://127.0.0.1:4390';
       await wait();
       assert((await names()).every(name => !beforeSlow.includes(name)));
       await held.abort().catch(() => {});
-      await page.unroute('**/photos/*.jpg', slow);
+      await page.unroute('**/photo-web/*.webp', slow);
       console.log(`${viewport.width}px: stalled request times out without a grey frame`);
 
       const outage = route => route.abort('failed');
-      await page.route('**/photos/*.jpg', outage);
+      await page.route('**/photo-web/*.webp', outage);
       const beforeOutage = await names();
       await button.click();
       await wait();
       assert.deepEqual(await names(), beforeOutage);
       assert.match(await page.locator('output.puff-sr-only').innerText(), /Keeping/i);
-      await page.unroute('**/photos/*.jpg', outage);
+      await page.unroute('**/photo-web/*.webp', outage);
       console.log(`${viewport.width}px: all replacements fail, previous pair retained`);
 
       await page.locator('.photo-flip').first().click();
@@ -133,7 +133,7 @@ const url = process.env.BASE_URL || 'http://127.0.0.1:4390';
       console.log(`${viewport.width}px: reduced motion, no overflow, zero empty frames or JS errors`);
 
       // Block all image URLs before first paint: the bundled photographs must survive.
-      await page.route('**/photos/*.jpg', outage);
+      await page.route('**/photo-web/*.webp', outage);
       await page.reload();
       await wait();
       assert.equal(await page.locator('.photo-fallback').evaluateAll(images => images.filter(i => i.complete && i.naturalWidth).length), 2);
@@ -141,7 +141,7 @@ const url = process.env.BASE_URL || 'http://127.0.0.1:4390';
       await page.close();
     }
     const page = await browser.newPage();
-    await page.route('**/photos/*.jpg', route => route.fulfill({ contentType: 'image/jpeg', body: 'not a JPEG' }));
+    await page.route('**/photo-web/*.webp', route => route.fulfill({ contentType: 'image/jpeg', body: 'not a JPEG' }));
     await page.goto(url);
     await page.waitForFunction(() => document.querySelector('output.puff-sr-only')?.textContent.includes('Keeping'));
     assert.equal(await page.locator('.photo-fallback').evaluateAll(images => images.filter(i => i.complete && i.naturalWidth).length), 2);

@@ -188,7 +188,7 @@ export function PhotoCell({ slot, areaClass, caption, incoming, onSettled, delay
             <div className="photo-pair">
               <img
                 className="photo-thumb"
-                src={fallbacks[partner.file] ?? `/photos/${partner.file}`}
+                src={fallbacks[partner.file] ?? partner.src}
                 alt=""
                 decoding="async"
                 loading="eager"

@@ -58,7 +58,9 @@ function assert(cond, label) {
   // Track every non-2xx response so we can prove after-the-fact that any
   // 404s are photo files and nothing else.
   const badResponses = [];
+  const originals = [];
   page.on('response', (r) => {
+    if (new URL(r.url()).pathname.startsWith('/photos/')) originals.push(r.url());
     if (r.status() >= 400) badResponses.push({ status: r.status(), url: r.url() });
   });
 
@@ -432,6 +434,18 @@ function assert(cond, label) {
   assert(photoLabels.length === 2, `two photo cells rendered (got ${photoLabels.length})`);
   const hasValidFilenames = photoLabels.every((l) => /^PHOTO-\d{2}\.JPG$/i.test(l ?? ''));
   assert(hasValidFilenames, `photo labels look like PHOTO-NN.JPG (${photoLabels.join(', ')})`);
+
+  // The page shows the small copies; the 1600px originals must not be fetched.
+  await page.waitForSelector('.photo-current');
+  const photoSrcs = await page.$$eval('.photo-current, .photo-thumb', (els) =>
+    els.map((e) => new URL(e.src).pathname),
+  );
+  assert(
+    photoSrcs.length === 4 &&
+      photoSrcs.every((s) => /^\/photo-(web|fallbacks)\//.test(s)) &&
+      originals.length === 0,
+    `photos and thumbnails load small copies only (${photoSrcs.join(', ')}; originals: ${originals.length})`,
+  );
 
   // Sanity check: bento-grid carries data-photo-count matching what we see.
   const declaredCount = await page.getAttribute('.bento-grid', 'data-photo-count');
