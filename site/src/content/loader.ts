@@ -4,28 +4,16 @@
 // its callers keep working. The pages that call it are prerendered at build
 // time, so Phase 2 must also give them a `revalidate` or edits won't show up.
 
-import {
-  ABOUT_TEXT,
-  CONTACT_TEXT,
-  MAN,
-  MEDIUMS,
-  NOTES,
-  ORDER,
-  PHOTO_CAPTIONS,
-  PLATE_DATA,
-  RESUME,
-} from './data';
+import { ABOUT_TEXT, CONTACT, MEDIUMS, ORDER, PHOTO_CAPTIONS, PLATE_DATA, RESUME } from './data';
 import type { ShellContent } from './types';
 
 export async function loadShellContent(): Promise<ShellContent> {
   return {
-    NOTES,
     MEDIUMS,
     ORDER,
     ABOUT_TEXT,
-    CONTACT_TEXT,
+    CONTACT,
     RESUME,
-    MAN,
     PLATE_DATA,
     PHOTO_CAPTIONS,
   };

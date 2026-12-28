@@ -37,7 +37,7 @@ site/
 │   │   ├── photos.ts               — photo pool + Fisher-Yates shuffle
 │   │   └── cells/
 │   │       ├── NameCell.tsx        — top-left corner (wordmark + one-line bio + status)
-│   │       ├── ContactCell.tsx     — top-right corner (parses CONTACT_TEXT into rows)
+│   │       ├── ContactCell.tsx     — top-right corner (email, GitHub, LinkedIn, location)
 │   │       ├── ProjectsCell.tsx    — spans 2 rows down the left, expand-in-place plate reveal
 │   │       ├── ResumeCell.tsx      — bottom-right PDF preview + view/download actions
 │   │       ├── StravaCell.tsx      — middle-right, renders SVG polyline (or fallback)
@@ -132,15 +132,15 @@ WCAG AA on `--bg`; the smokes' contrast sweeps reject anything that doesn't.
 
 ## Content flow
 
-- `src/content/data.ts` — the source of truth (NOTES, MEDIUMS, ORDER,
-  ABOUT_TEXT, CONTACT_TEXT, RESUME, MAN, PLATE_DATA).
+- `src/content/data.ts` — the source of truth (MEDIUMS, ORDER,
+  ABOUT_TEXT, CONTACT, RESUME, PLATE_DATA).
 - `src/content/loader.ts` — `loadShellContent()` returns the whole shape.
   Signature is stable; rewrite the body for Postgres in Phase 2 without
   touching callers, except that the home, `/game` and `/preview` pages are
   prerendered at build time and will then need a `revalidate`.
 - `src/app/page.tsx` — server component, calls `loadShellContent()` and
   the Strava loader in parallel, passes both as props to `<BentoHome>`.
-- **Add a new project:** add its entry to NOTES/MEDIUMS/ORDER/PLATE_DATA
+- **Add a new project:** add its entry to MEDIUMS/ORDER/PLATE_DATA
   in `data.ts`. Nothing in `src/bento/` needs to change — the cells iterate
   `ORDER`. Plate number is derived from position in `ORDER` (1-indexed,
   zero-padded).
