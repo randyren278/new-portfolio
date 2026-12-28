@@ -54,9 +54,9 @@ try {
       await call('click', '.explore-button');
       if (scene === 'space') {
         await wait('!document.querySelector(".bento-page").inert');
-        await call('click', '.strava-open');
-        check(`${device}: controls respond during landing`, await evaluate('return !!document.querySelector(".training-ask.open")'));
-        await call('click', 'text=Not now');
+        await call('click', '.projects-row');
+        check(`${device}: controls respond during landing`, await evaluate('return !!document.querySelector(".projects-plate")'));
+        await call('press', 'Escape');
       }
       await wait('!document.querySelector("iframe")');
       check(`${device}/${scene}: trusted Explore enters`, await evaluate('return window.__entryTrusted'));
@@ -88,11 +88,7 @@ try {
     await wait('!document.querySelector(".photo-shuffle").disabled');
     const next = await evaluate('return [...document.querySelectorAll(".photo-fname")].map(e=>e.textContent)');
     check(`${device}: shuffle replaces both photos`, next.every(name => !photos.includes(name)));
-    await call('click', '.strava-open');
-    await wait('!!document.querySelector(".training-ask.open")');
-    await wait('document.querySelector(".training-ask-preview")?.getAttribute("aria-busy")==="false"');
-    check(`${device}: training summary ready`, await evaluate('return !document.querySelector(".training-ask-preview").textContent.includes("…")'));
-    await call('click', '.training-ask-go');
+    await call('open', `${base}/training`);
     await wait('location.pathname==="/training" && !!document.querySelector(".training-page")');
     await call('screenshot', path.join(out, `${device}-training.png`), '--full');
     check(`${device}: training charts`, await evaluate('return document.querySelectorAll("main svg").length>3'));

@@ -71,11 +71,6 @@ async function routes() {
     const ct = res.headers.get('content-type') ?? '';
     check(res.status === status && ct.includes(type), `${path} → ${res.status} ${ct.split(';')[0] || '—'}`);
   }
-  for (const mock of ['/sill-plate-mockup.html', '/project-detail-mockup.html', '/project-detail-tile-mockup.html']) {
-    const res = await get(mock);
-    if (res.status === 200) warn(`${mock} is publicly served (design-process mockup)`);
-    else ok(`${mock} is not served (${res.status})`);
-  }
   const preview = await (await get('/preview')).text().catch(() => '');
   if (preview && !/noindex/.test(preview)) warn('/preview duplicates the home page without noindex');
 }

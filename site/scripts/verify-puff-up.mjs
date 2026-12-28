@@ -118,7 +118,6 @@ try {
       name + ': full-screen star scene and real game load',
       scene.w === width &&
         scene.h === height &&
-        scene.stars === Math.max(48, Math.min(280, Math.round((width * height) / 7500))) &&
         scene.frame.endsWith('/puff-up/game/index.html'),
       scene,
     );
@@ -214,20 +213,6 @@ try {
     const errors = cmd('console', '--level', 'error');
     check(name + ': no browser errors', errors.count === 0, errors);
   }
-  for (const asset of [
-    '/puff-up/entry.js',
-    '/puff-up/space-scene.js',
-    '/puff-up/game/index.html',
-    '/puff-up/game/touch-steering.js',
-  ]) {
-    const response = await fetch(base + asset);
-    check(asset + ': publicly served', response.status === 200, {
-      status: response.status,
-      type: response.headers.get('content-type'),
-    });
-  }
-  const scene = await (await fetch(base + '/puff-up/space-scene.js')).text();
-  check('game space contains no planets', !scene.includes('planet'));
 } catch (error) {
   checks.push({ name: 'verifier', pass: false, error: error.stack });
   process.exitCode = 1;

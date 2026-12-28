@@ -162,10 +162,7 @@ try {
     pageCheck(`${label}/photo-details`);
     call('press', 'Escape');
     wait('!document.querySelector(".cell-photo-a").classList.contains("flipped")');
-    call('click', '.strava-open');
-    wait('!!document.querySelector(".training-ask.open")&&document.querySelector(".training-ask-preview")?.getAttribute("aria-busy")==="false"');
-    pageCheck(`${label}/training-invite`);
-    call('click', '.training-ask-go');
+    call('open', `${base}/training`);
     wait('location.pathname==="/training"&&!!document.querySelector(".training-page main svg")');
     pageCheck(`${label}/training`);
     call('screenshot', path.join(out, `${label}-training.png`), '--full');

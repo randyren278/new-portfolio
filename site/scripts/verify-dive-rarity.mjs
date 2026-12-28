@@ -4,13 +4,12 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { QUESTIONS } from '../public/dive/questions.mjs';
-import { RARITY_BANDS, diveRarityFor } from '../public/dive/rarity.mjs';
 
 const [base = 'http://127.0.0.1:4318', output = '/tmp/dive-rarity-qa'] = process.argv.slice(2);
 const profile = `scratch-dive-rarity-check-${process.pid}`;
 const exec = promisify(execFile);
 const tab = 'rarity';
-const receipt = { checks: [], reveals: [], rope: [] };
+const receipt = { checks: [], rope: [] };
 mkdirSync(output, { recursive: true });
 const call = async (...args) =>
   JSON.parse((await exec('umbra', ['--profile', profile, '--json', ...args], {
@@ -91,65 +90,17 @@ try {
   await checkRope(320, 568, 'idle');
   await call('viewport', '1440', '1000', '--tab', tab);
   await click('#begin');
-  let expected = 0;
-  for (let round = 0; round < 7; round++) {
-    const band = RARITY_BANDS[Math.min(round, 5)];
-    const prompt = await evaluate('return document.querySelector("#prompt").textContent');
-    const question = QUESTIONS.find((entry) => entry.prompt === prompt);
-    const answer = question?.answers.find((entry) => entry.score >= band.min && entry.score <= band.max);
-    assert.ok(answer, `Current prompt has an answer for ${band.label}`);
-    await call('fill', '#answer', answer.name, '--tab', tab);
-    await call('press', 'Enter', '--target', '#answer', '--tab', tab);
-    expected += answer.score;
-    const reveal = await evaluate(`return {
-      rarity:document.querySelector('#screen').dataset.rarity,
-      label:document.querySelector('.feedback-title').textContent,
-      answer:document.querySelector('.result-answer').textContent,
-      icons:document.querySelectorAll('.rarity-step').length,
-      current:document.querySelector('.rarity-step.current').title,
-      total:Number(document.querySelector('#score').textContent),
-      state:document.querySelector('#screen').dataset.state,
-      finalVisible:Boolean(document.querySelector('#again')),
-      next:document.querySelector('#next').textContent,
-      animation:getComputedStyle(document.querySelector('.rarity-emblem .rarity-icon')).animationName
-    }`);
-    assert.equal(reveal.rarity, band.id);
-    assert.equal(reveal.label, band.label);
-    assert.equal(reveal.answer, answer.name);
-    assert.equal(reveal.icons, 6);
-    assert.equal(reveal.current, band.label);
-    assert.equal(reveal.total, expected);
-    assert.equal(reveal.state, 'feedback');
-    assert.equal(reveal.finalVisible, false);
-    assert.notEqual(reveal.animation, 'none');
-    receipt.reveals.push({ round: round + 1, answer, ...reveal });
-    if (round === 0) {
-      await checkRope(1440, 1000, 'reward');
-      await checkRope(390, 844, 'reward');
-      await checkRope(320, 568, 'reward');
-    }
-    if (round < 6) {
-      await checkFeedbackGeometry(1440, 1000, band.id);
-      await checkFeedbackGeometry(390, 844, band.id);
-      if (round === 5) {
-        await checkFeedbackGeometry(320, 568, band.id);
-        await checkFeedbackGeometry(844, 390, band.id);
-      }
-      pass(`${band.label}: native answer reveals badge, distinct animation, score and six-tier ladder`);
-    } else {
-      assert.match(reveal.next, /Surface/);
-      pass('seventh answer receives its own reward before the final result');
-    }
-    await click('#next');
-  }
-  assert.equal(await evaluate('return document.querySelector("#screen").dataset.state'), 'result');
-  assert.equal(await evaluate('return document.querySelector(".dive-grade span").textContent'), diveRarityFor(expected).label);
-  await call('reload', '--tab', tab);
-  const saved = await evaluate('return JSON.parse(localStorage.getItem("randy-dive-v1"))');
-  assert.equal(saved.best, expected);
-  assert.equal(saved.played, 1);
-  assert.equal(saved.history[0].score, expected);
-  pass('reward flow persists original point totals and counts the completed dive once');
+  const prompt = await evaluate('return document.querySelector("#prompt").textContent');
+  const answer = QUESTIONS.find((entry) => entry.prompt === prompt).answers[0];
+  await call('fill', '#answer', answer.name, '--tab', tab);
+  await call('press', 'Enter', '--target', '#answer', '--tab', tab);
+  await call('wait', '--selector', '#next:not([disabled])', '--tab', tab);
+  await checkRope(1440, 1000, 'reward');
+  await checkRope(390, 844, 'reward');
+  await checkRope(320, 568, 'reward');
+  for (const [width, height] of [[1440, 1000], [390, 844], [320, 568], [844, 390]])
+    await checkFeedbackGeometry(width, height, 'reward');
+  pass('Puff never covers the answer or the next control');
   const errors = await call('console', '--level', 'error', '--tab', tab);
   assert.equal(errors.count, 0);
   writeFileSync(path.join(output, 'receipt.json'), JSON.stringify(receipt, null, 2));

@@ -35,6 +35,7 @@ test('confirmed valid-answer regressions accept common members and native spelli
     ['nature-primates', 'monkey'],
     ['nature-primates', 'ape'],
     ['nature-wild-canids', 'fox'],
+    ['nature-dog-breeds', 'Cane Corso'],
     ['culture-v5-minecraft-mobs', 'Creaking'],
   ])
     assert.equal(evaluateAnswer(find(id), input).valid, true, `${id}: ${input}`);

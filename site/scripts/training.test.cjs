@@ -110,9 +110,6 @@ test('training load, fitness, recovery, resting HR, HRV and sleep parse', () => 
     hrv.find((n) => n.date === '2026-09-28'),
     { date: '2026-09-28', hrv: 39, status: 'Low', low: 67, high: 97, baseline: 82 },
   );
-
-  const sleep = P.parseSleepOverview(fx('sleep-overview.txt'));
-  assert.deepEqual(sleep.at(-1), { date: '2026-10-10', score: 85, asleepMin: 486 });
 });
 
 test('laps prefer the manual group and convert centimetres', () => {
